@@ -1,46 +1,76 @@
-"""Run exact entity-type and span evaluation on the bundled labelled samples.
-
-Only aggregate counts and scores are printed; sample messages and detected
-values are never written to standard output or logged.
-"""
+"""Local exact-span evaluation. Only aggregate metrics leave this module."""
 
 import json
+from collections import Counter
 from pathlib import Path
 
-from pii_detector.services.detection_service import detect_pii
+from pii_detector.services.detection_service import SUPPORTED_ENTITY_TYPES, detect_pii
 
 
-def evaluate(dataset_path: Path | None = None) -> dict[str, int | float]:
-    """Return aggregate exact-match metrics for the labelled JSON dataset."""
-    path = dataset_path or Path(__file__).with_name("dataset.json")
-    samples = json.loads(path.read_text(encoding="utf-8"))
-    true_positives = false_positives = false_negatives = 0
+def _span(item, text, index, *, labelled):
+    if isinstance(item, dict):
+        kind, start, end = (item.get(key) for key in ("entity_type", "start", "end"))
+        if (kind in SUPPORTED_ENTITY_TYPES and type(start) is int and type(end) is int
+                and 0 <= start < end <= len(text)
+                and (not labelled or item.get("value") == text[start:end])):
+            return kind, start, end
+    source = "label" if labelled else "prediction"
+    raise ValueError(f"Invalid {source} in sample {index}.")
 
-    for sample in samples:
-        expected = {
-            (item["entity_type"], item["start"], item["end"])
-            for item in sample["entities"]
-        }
-        predicted = {
-            (item["entity_type"], item["start"], item["end"])
-            for item in detect_pii(sample["text"])
-        }
-        true_positives += len(expected & predicted)
-        false_positives += len(predicted - expected)
-        false_negatives += len(expected - predicted)
 
-    precision = true_positives / (true_positives + false_positives) if true_positives + false_positives else 0.0
-    recall = true_positives / (true_positives + false_negatives) if true_positives + false_negatives else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+def validate_dataset(samples):
+    """Validate all labels before running inference. Never echo source data."""
+    if not isinstance(samples, list):
+        raise ValueError("Expected a list of samples.")
+    for index, sample in enumerate(samples, 1):
+        if (not isinstance(sample, dict) or not isinstance(sample.get("text"), str)
+                or not isinstance(sample.get("entities"), list)):
+            raise ValueError(f"Invalid sample {index}.")
+        labels = sample["entities"]
+        spans = {_span(item, sample["text"], index, labelled=True) for item in labels}
+        if len(spans) != len(labels):
+            raise ValueError(f"Duplicate label in sample {index}.")
+
+
+def _metrics(tp, fp, fn):
+    expected, detected = tp + fn, tp + fp
+    return {
+        "expected_entities": expected,
+        "detected_entities": detected,
+        "true_positives": tp,
+        "false_positives": fp,
+        "false_negatives": fn,
+        "precision": tp / detected if detected else 0.0,
+        "recall": tp / expected if expected else 0.0,
+        "f1": 2 * tp / (expected + detected) if expected + detected else 0.0,
+    }
+
+
+def evaluate_samples(samples, detector=detect_pii):
+    """Deduplicate within a message only. Pool counts before computing ratios."""
+    validate_dataset(samples)
+    tp, fp, fn = Counter(), Counter(), Counter()
+    for index, sample in enumerate(samples, 1):
+        text = sample["text"]
+        expected = {(e["entity_type"], e["start"], e["end"]) for e in sample["entities"]}
+        predicted = {_span(e, text, index, labelled=False) for e in detector(text)}
+        tp.update(kind for kind, _, _ in expected & predicted)
+        fp.update(kind for kind, _, _ in predicted - expected)
+        fn.update(kind for kind, _, _ in expected - predicted)
+
     return {
         "samples": len(samples),
-        "true_positives": true_positives,
-        "false_positives": false_positives,
-        "false_negatives": false_negatives,
-        "precision": precision,
-        "recall": recall,
-        "f1": f1,
+        **_metrics(tp.total(), fp.total(), fn.total()),
+        "categories": {
+            kind: _metrics(tp[kind], fp[kind], fn[kind])
+            for kind in sorted(SUPPORTED_ENTITY_TYPES)
+        },
     }
+
+
+def evaluate(dataset_path: Path | None = None) -> dict:
+    path = dataset_path or Path(__file__).with_name("dataset.json")
+    return evaluate_samples(json.loads(path.read_text(encoding="utf-8")))
 
 
 if __name__ == "__main__":

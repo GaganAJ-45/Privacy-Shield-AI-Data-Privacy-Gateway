@@ -14,7 +14,9 @@ from presidio_analyzer.nlp_engine import NlpArtifacts
 _PAN_RE = re.compile(r"[A-Z]{5}[0-9]{4}[A-Z]", re.IGNORECASE)
 _AADHAAR_RE = re.compile(r"(?:[2-9][0-9]{11}|[2-9][0-9]{3} [0-9]{4} [0-9]{4}|[2-9][0-9]{3}-[0-9]{4}-[0-9]{4})")
 _GSTIN_RE = re.compile(r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]", re.IGNORECASE)
-_INDIAN_PHONE_RE = re.compile(r"(?:\+91[ -]?|91[ -])?[6-9][0-9]{9}")
+_INDIAN_PHONE_RE = re.compile(
+    r"(?<![\w+])(?:\+91[ -]?|91[ -])?[6-9](?:[ -]?[0-9]){9}(?!\w)"
+)
 _BANK_NUMBER_RE = re.compile(r"(?<![0-9])[0-9](?:[ -]?[0-9]){8,17}(?![0-9])")
 
 _VERHOEFF_MUL = (
@@ -95,7 +97,22 @@ class IndianPatternRecognizer(PatternRecognizer):
 class IndianPhoneRecognizer(PatternRecognizer):
     """Recognize India mobile numbers, requiring context for bare 10-digit values."""
 
-    CONTEXT_RE = re.compile(r"\b(?:mobile|phone|call|contact|telephone|cell)\b|reach\s+me", re.IGNORECASE)
+    # Bind the cue to this number, rather than any number in a nearby sentence.
+    CONTEXT_RE = re.compile(
+        r"\b(?:mobile(?:\s+phone)?|phone|call|contact|telephone|cell|whatsapp|"
+        r"reach|message|text|dial|ring)(?:\s+(?:me|us|number|no\.?|on|at|is|to|via)){0,4}"
+        r"\s*[:#=-]?\s*$", re.IGNORECASE,
+    )
+    NAMED_CONTACT_RE = re.compile(
+        r"(?i:\b(?:contact|call|reach|message|text))\s+(?:[A-Z][a-z]+\s+){1,3}(?:at|on)\s*$"
+    )
+    FOLLOWING_RE = re.compile(
+        r"^\s*(?:is\s+(?:my|our|the)\s+|\(\s*)(?:mobile|phone|whatsapp|cell)\b", re.I
+    )
+    ID_RE = re.compile(
+        r"\b(?:order|invoice|reference|tracking|transaction|product|price|amount|total)"
+        r"(?:\s+(?:id|number|no\.?))?(?:\s+is)?\s*[:#=-]?\s*$", re.I
+    )
 
     def __init__(self):
         super().__init__(
@@ -112,12 +129,13 @@ class IndianPhoneRecognizer(PatternRecognizer):
         for result in results:
             value = text[result.start : result.end]
             digits = re.sub(r"\D", "", value)
-            if len(digits) == 12 and digits.startswith("91"):
+            before = text[max(0, result.start - 64):result.start]
+            after = text[result.end:result.end + 40]
+            if self.ID_RE.search(before) and not value.startswith("+"):
+                continue
+            if (len(digits) == 12 or self.CONTEXT_RE.search(before)
+                    or self.NAMED_CONTACT_RE.search(before) or self.FOLLOWING_RE.search(after)):
                 accepted.append(result)
-            elif len(digits) == 10:
-                nearby = text[max(0, result.start - 48) : min(len(text), result.end + 48)]
-                if self.CONTEXT_RE.search(nearby):
-                    accepted.append(result)
         return accepted
 
 
@@ -125,7 +143,8 @@ class IndianBankAccountRecognizer(PatternRecognizer):
     """Context-gated, configurable recognizer for bank account number spans."""
 
     CONTEXT_RE = re.compile(
-        r"\b(?:bank\s+account(?:\s+(?:number|no\.?))?|account\s+(?:number|no\.?)|a\s*/\s*c\.?)\s*(?:is\s*)?[:#-]?\s*$",
+        r"\b(?:(?:bank\s+(?:account|acct\.?)|a\s*/\s*c\.?)(?:\s+(?:number|no\.?))?"
+        r"|(?:account|acct\.?)\s+(?:number|no\.?))\s*(?:is\s*)?[:#-]?\s*$",
         re.IGNORECASE,
     )
 

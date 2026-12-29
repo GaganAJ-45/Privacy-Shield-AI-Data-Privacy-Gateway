@@ -1,0 +1,387 @@
+[
+  {
+    "text": "This note is from Isha Menon, our coordinator.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Isha Menon",
+        "start": 18,
+        "end": 28
+      }
+    ]
+  },
+  {
+    "text": "My name is devika nair and I need a replacement.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "devika nair",
+        "start": 11,
+        "end": 22
+      }
+    ]
+  },
+  {
+    "text": "Applicant: Kiran B S, batch 18.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Kiran B S",
+        "start": 11,
+        "end": 20
+      }
+    ]
+  },
+  {
+    "text": "Please notify J. Mehta before noon.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "J. Mehta",
+        "start": 14,
+        "end": 22
+      }
+    ]
+  },
+  {
+    "text": "Dr. Malini Rao replied. Forward this to Malini.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Malini Rao",
+        "start": 4,
+        "end": 14
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "Malini",
+        "start": 40,
+        "end": 46
+      }
+    ]
+  },
+  {
+    "text": "Noor Khan submitted a claim. Ask Noor for proof.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Noor Khan",
+        "start": 0,
+        "end": 9
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "Noor",
+        "start": 33,
+        "end": 37
+      }
+    ]
+  },
+  {
+    "text": "Anil Paul and Anil Joseph arrived separately. Call Anil.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Anil Paul",
+        "start": 0,
+        "end": 9
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "Anil Joseph",
+        "start": 14,
+        "end": 25
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "Anil",
+        "start": 51,
+        "end": 55
+      }
+    ]
+  },
+  {
+    "text": "Signed by leela das on behalf of the team.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "leela das",
+        "start": 10,
+        "end": 19
+      }
+    ]
+  },
+  {
+    "text": "Attn: V. R. Patel / vrp@example.org",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "V. R. Patel",
+        "start": 6,
+        "end": 17
+      },
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "vrp@example.org",
+        "start": 20,
+        "end": 35
+      }
+    ]
+  },
+  {
+    "text": "My name is Kai Chen. Please write to kai.chen@example.net.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Kai Chen",
+        "start": 11,
+        "end": 19
+      },
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "kai.chen@example.net",
+        "start": 37,
+        "end": 57
+      }
+    ]
+  },
+  {
+    "text": "Send a WhatsApp to 80000 00123 about product ID 8123456701.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "80000 00123",
+        "start": 19,
+        "end": 30
+      }
+    ]
+  },
+  {
+    "text": "Message me on +91 71234-00098 after 6 pm.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "+91 71234-00098",
+        "start": 14,
+        "end": 29
+      }
+    ]
+  },
+  {
+    "text": "Mobile no.: 6000-123-456, invoice 8765400123.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "6000-123-456",
+        "start": 12,
+        "end": 24
+      }
+    ]
+  },
+  {
+    "text": "Track order ID 9876000123 and call me at 9876000124.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "9876000124",
+        "start": 41,
+        "end": 51
+      }
+    ]
+  },
+  {
+    "text": "8000000012 is my mobile number.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "8000000012",
+        "start": 0,
+        "end": 10
+      }
+    ]
+  },
+  {
+    "text": "Ring me on 7000000019 if the parcel arrives.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "7000000019",
+        "start": 11,
+        "end": 21
+      }
+    ]
+  },
+  {
+    "text": "Text me at 91 90000 12345 or ops@example.com.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "91 90000 12345",
+        "start": 11,
+        "end": 25
+      },
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "ops@example.com",
+        "start": 29,
+        "end": 44
+      }
+    ]
+  },
+  {
+    "text": "Bank acct no. 000012341234 is active.",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "000012341234",
+        "start": 14,
+        "end": 26
+      }
+    ]
+  },
+  {
+    "text": "Beneficiary account number: 1234 0000 2345, amount INR 8700.",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "1234 0000 2345",
+        "start": 28,
+        "end": 42
+      }
+    ]
+  },
+  {
+    "text": "Transfer to A/c No. 000-222-333-444 tomorrow.",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "000-222-333-444",
+        "start": 20,
+        "end": 35
+      }
+    ]
+  },
+  {
+    "text": "Use bank acct. 123456780001 for invoice number 9876512345.",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "123456780001",
+        "start": 15,
+        "end": 27
+      }
+    ]
+  },
+  {
+    "text": "The payout destination is acct number 000000012345678.",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "000000012345678",
+        "start": 38,
+        "end": 53
+      }
+    ]
+  },
+  {
+    "text": "A/C 000123450 belongs to Maya Roy.",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "000123450",
+        "start": 4,
+        "end": 13
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "Maya Roy",
+        "start": 25,
+        "end": 33
+      }
+    ]
+  },
+  {
+    "text": "Test card 4242 4242 4242 4242 was entered from 192.0.2.44.",
+    "entities": [
+      {
+        "entity_type": "CREDIT_CARD",
+        "value": "4242 4242 4242 4242",
+        "start": 10,
+        "end": 29
+      },
+      {
+        "entity_type": "IP_ADDRESS",
+        "value": "192.0.2.44",
+        "start": 47,
+        "end": 57
+      }
+    ]
+  },
+  {
+    "text": "PAN QWEPQ1234Z, GSTIN 27ABCDE1234F1Z5, and Aadhaar 2345-6789-0124.",
+    "entities": [
+      {
+        "entity_type": "IN_PAN",
+        "value": "QWEPQ1234Z",
+        "start": 4,
+        "end": 14
+      },
+      {
+        "entity_type": "IN_GSTIN",
+        "value": "27ABCDE1234F1Z5",
+        "start": 22,
+        "end": 37
+      },
+      {
+        "entity_type": "IN_AADHAAR",
+        "value": "2345-6789-0124",
+        "start": 51,
+        "end": 65
+      }
+    ]
+  },
+  {
+    "text": "Call the help desk about tracking ID 7001234000.",
+    "entities": []
+  },
+  {
+    "text": "The phone was returned under transaction ID 9000000123.",
+    "entities": []
+  },
+  {
+    "text": "Email support with reference number 8123400000.",
+    "entities": []
+  },
+  {
+    "text": "Total Rs. 7,500.00 for 5 items on 31/12/2026.",
+    "entities": []
+  },
+  {
+    "text": "Order number 6123498765 is listed on the mobile app.",
+    "entities": []
+  },
+  {
+    "text": "Please contact customer service for a refund.",
+    "entities": []
+  },
+  {
+    "text": "The applicant is still waiting for approval.",
+    "entities": []
+  },
+  {
+    "text": "Bank account charges are Rs 250 per month.",
+    "entities": []
+  },
+  {
+    "text": "Update the contact number field before saving.",
+    "entities": []
+  },
+  {
+    "text": "Product ID: 9876000033. Price: INR 650.",
+    "entities": []
+  },
+  {
+    "text": "The mobile phone invoice number is 8000000009.",
+    "entities": []
+  }
+]

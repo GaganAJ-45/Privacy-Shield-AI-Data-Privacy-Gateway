@@ -14,6 +14,8 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+import sys
+
 from django.contrib import admin
 from django.urls import include, path
 from privacy_shield.views import dashboard, health_check
@@ -24,3 +26,9 @@ urlpatterns = [
     path('', include('ai_gateway.urls')),
     path('health/', health_check, name='health-check'),
 ]
+
+# Keep the local dashboard usable without enabling Django technical error pages.
+if "runserver" in sys.argv:
+    from django.contrib.staticfiles.views import serve
+
+    urlpatterns.append(path("static/<path:path>", serve, {"insecure": True}))

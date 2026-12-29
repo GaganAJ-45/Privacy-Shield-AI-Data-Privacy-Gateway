@@ -28,11 +28,35 @@ SUPPORTED_ENTITY_TYPES = (
     "IN_BANK_ACCOUNT",
 )
 LANGUAGE = "en"
-_NAME_WORD = r"[A-Z][A-Za-z'’\-]*"
-_FULL_NAME = rf"{_NAME_WORD}(?:\s+{_NAME_WORD}){{1,2}}"
+_WORD = r"[A-Z][a-zA-Z]+(?:['\u2019-][a-zA-Z]+)*"
+_PART = rf"(?:{_WORD}|[A-Z]\.(?=[ \t])|[A-Z])"
+_FULL_NAME = rf"{_PART}(?:[ \t]+{_PART}){{1,2}}(?![\w@-])"
+_TITLE = r"(?i:\b(?:mr|mrs|ms|dr|prof)\.?)"
+_IDENTITY = (
+    r"(?i:\b(?:my name is|(?:the )?(?:applicant|customer|user|beneficiary|employee)"
+    r"(?:\s+name)?(?:\s+is)?|signed(?:\s+the\s+\w+)?\s+(?:as|by)))\s*:?[ \t]+"
+)
 _CONTEXTUAL_NAME_PATTERNS = (
-    re.compile(rf"(?i:\bmy\s+name\s+is)\s+(?:(?i:mr|mrs|ms|dr|prof)\.?\s+)?(?P<person>{_FULL_NAME})"),
-    re.compile(rf"(?i:\b(?:mr|mrs|ms|dr|prof)\.?)\s+(?P<person>{_FULL_NAME})"),
+    re.compile(rf"{_IDENTITY}(?:{_TITLE}\s+)?(?P<person>{_FULL_NAME})"),
+    re.compile(rf"{_TITLE}\s+(?P<person>{_FULL_NAME})"),
+    re.compile(rf"(?i:\b(?:contact|inform|notify|ask|invite|email|call))\s+(?P<person>{_FULL_NAME})"),
+    re.compile(rf"(?<![\w@])(?P<person>{_FULL_NAME})(?=\s+(?:signed|submitted|requested|applied|called|approved|logged)\b)"),
+    # Lowercase words need an explicit declaration and a clear end boundary.
+    re.compile(
+        r"(?i:\b(?:my name is|(?:the )?applicant is|signed(?:\s+the\s+\w+)?\s+(?:as|by)))"
+        r"[ \t]+(?P<person>[a-z]{2,}(?:[ \t]+[a-z]{2,}){1,2}?)"
+        r"(?=$|[.,;:!?\n]|\s+(?:and|from|on|at|for|with)\b)"
+    ),
+)
+_NON_NAME_WORDS = frozenset(
+    "please kindly the this that your our my an is not still pending waiting available "
+    "unknown missing required customer service support team office bank account number "
+    "contact mobile phone email order invoice application report request update send help "
+    "assigned under review approved rejected processing ready user applicant".split()
+)
+_REFERENCE = re.compile(
+    r"(?i:\b(?:to|for|with|from|ask|inform|notify|contact|call|email|tell|invite))"
+    r"[ \t]+(?P<person>[A-Za-z][A-Za-z'\u2019-]+)(?![\w@-])"
 )
 
 # Presidio's email recognizer uses tldextract. Disable its public suffix list
@@ -116,92 +140,57 @@ def _add_contextual_person_mentions(
     text: str,
     detections: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Add conservative local PERSON spans anchored by an explicit name/title.
-
-    This supplements spaCy for names its small English model misses. Full-name
-    repetitions are added only after an explicit "my name is" or honorific
-    anchor (or a full-name NER result). First-name references are added only
-    when one full name is present at least twice and the reference follows a
-    limited relationship preposition, such as "send it to Arjun".
-    """
-    combined = list(detections)
-    anchors: dict[str, str] = {}
-
-    for detection in detections:
-        if detection.get("entity_type") == "PERSON":
-            value = detection.get("value")
-            if isinstance(value, str) and len(_name_words(value)) >= 2:
-                anchors.setdefault(_normalize_name_candidate(value), value)
-
+    """Find name mentions locally. Only the entity matcher assigns identities."""
+    combined = []
+    for item in detections:
+        if item["entity_type"] == "PERSON":
+            value = item["value"]
+            following = text[item["end"]:]
+            if value.casefold() in {"please", "kindly"} and re.match(r"\s+[a-z]", following):
+                continue
+            # Keep sentence punctuation outside trailing initials when spaCy
+            # consumes it. Internal dotted initials retain their original spans.
+            if re.search(r"\s[A-Z]\.$", value) and re.match(r"\s*(?:$|[A-Z])", following):
+                item = {**item, "value": value[:-1], "end": item["end"] - 1}
+        combined.append(item)
     for pattern in _CONTEXTUAL_NAME_PATTERNS:
         for match in pattern.finditer(text):
-            start, end = match.span("person")
-            value = match.group("person")
-            if len(_name_words(value)) < 2:
+            words = match["person"].casefold().split()
+            if _NON_NAME_WORDS.intersection(words) or not any(len(w.strip(".")) > 1 for w in words):
                 continue
-            anchors.setdefault(_normalize_name_candidate(value), value)
-            _append_person_span(combined, text, start, end, score=0.92)
+            _append_person_span(combined, text, *match.span("person"), score=0.90)
 
-    if not anchors:
-        return combined
+    # Recover exact repetitions with original offsets, even before the anchor.
+    anchors = {
+        tuple(item["value"].split()) for item in combined
+        if item["entity_type"] == "PERSON" and len(item["value"].split()) >= 2
+    }
+    for words in sorted(anchors):
+        expression = r"(?<!\w)" + r"\s+".join(map(re.escape, words)) + r"(?!\w)"
+        for match in re.finditer(expression, text, re.I):
+            _append_person_span(combined, text, *match.span(), score=0.90)
 
-    full_name_occurrences: dict[str, list[tuple[int, int]]] = {}
-    for normalized, value in anchors.items():
-        words = _name_words(value)
-        expression = r"(?<!\w)" + r"\s+".join(re.escape(word) for word in words) + r"(?!\w)"
-        occurrences = [match.span() for match in re.finditer(expression, text, flags=re.IGNORECASE)]
-        full_name_occurrences[normalized] = occurrences
-        score = 0.92 if len(occurrences) > 1 else 0.88
-        for start, end in occurrences:
-            _append_person_span(combined, text, start, end, score=score)
-
-    # First-name matching is intentionally narrow. If there are multiple full
-    # name candidates, or only one full-name occurrence, leave the reference
-    # unresolved for the entity matcher instead of guessing an identity.
-    if len(anchors) == 1:
-        normalized, value = next(iter(anchors.items()))
-        words = _name_words(value)
-        if len(full_name_occurrences.get(normalized, [])) > 1:
-            first_name = words[0]
-            reference_pattern = re.compile(
-                rf"(?i:\b(?:to|for|with|from)\s+)(?P<person>{re.escape(first_name)})(?!\w)"
-            )
-            for match in reference_pattern.finditer(text):
-                _append_person_span(combined, text, *match.span("person"), score=0.86)
-
+    # Ambiguous first names still need protection. The matcher keeps them separate.
+    first_names = {words[0].casefold() for words in anchors if len(words[0].strip(".")) > 1}
+    for match in _REFERENCE.finditer(text):
+        if match["person"].casefold() in first_names:
+            _append_person_span(combined, text, *match.span("person"), score=0.86)
     return combined
 
 
-def _name_words(value: str) -> list[str]:
-    return re.findall(r"[A-Z][A-Za-z'’\-]*", value)
-
-
-def _normalize_name_candidate(value: str) -> str:
-    return " ".join(_name_words(value)).casefold()
-
-
 def _append_person_span(
-    detections: list[dict[str, Any]],
-    text: str,
-    start: int,
-    end: int,
-    *,
-    score: float,
+    detections: list[dict[str, Any]], text: str, start: int, end: int, *, score: float
 ) -> None:
-    """Add a non-overlapping PERSON span without replacing other recognizers."""
-    for detection in detections:
-        existing_start, existing_end = detection.get("start"), detection.get("end")
-        if not isinstance(existing_start, int) or not isinstance(existing_end, int):
-            continue
-        if start < existing_end and existing_start < end:
-            return
-    value = text[start:end]
+    """Expand partial NER names only when fully contained in a stronger span."""
+    overlaps = [d for d in detections if start < d["end"] and d["start"] < end]
+    if any(d["entity_type"] != "PERSON" or d["start"] < start or d["end"] > end
+           or (d["start"], d["end"]) == (start, end) for d in overlaps):
+        return
+    for item in overlaps:
+        detections.remove(item)
     detections.append({
-        "entity_type": "PERSON",
-        "value": value,
-        "start": start,
-        "end": end,
-        "score": score,
+        "entity_type": "PERSON", "value": text[start:end],
+        "start": start, "end": end, "score": score,
     })
 
 

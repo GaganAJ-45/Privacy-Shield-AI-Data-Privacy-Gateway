@@ -160,5 +160,592 @@
   {
     "text": "Malformed PAN ABCDE12345F, invalid checksum Aadhaar 234567890123, and GSTIN 27ABCDE1234F1Z6.",
     "entities": []
+  },
+  {
+    "text": "My name is Mira Sen. Please send the receipt to mira+orders@example.org.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Mira Sen",
+        "start": 11,
+        "end": 19
+      },
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "mira+orders@example.org",
+        "start": 48,
+        "end": 71
+      }
+    ]
+  },
+  {
+    "text": "Dr. Dev Iyer approved it. Send a copy to Dev. Dev Iyer will sign.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Dev Iyer",
+        "start": 4,
+        "end": 12
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "Dev",
+        "start": 41,
+        "end": 44
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "Dev Iyer",
+        "start": 46,
+        "end": 54
+      }
+    ]
+  },
+  {
+    "text": "Lina Park signed as L. Park on the second page.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Lina Park",
+        "start": 0,
+        "end": 9
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "L. Park",
+        "start": 20,
+        "end": 27
+      }
+    ]
+  },
+  {
+    "text": "Invite Arun Das and Arun Roy. Ask Arun which room to use.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Arun Das",
+        "start": 7,
+        "end": 15
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "Arun Roy",
+        "start": 20,
+        "end": 28
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "Arun",
+        "start": 34,
+        "end": 38
+      }
+    ]
+  },
+  {
+    "text": "The customer signed the letter as neha kapoor.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "neha kapoor",
+        "start": 34,
+        "end": 45
+      }
+    ]
+  },
+  {
+    "text": "Ms. Anne-Marie Cole wrote to Sam O'Neil.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Anne-Marie Cole",
+        "start": 4,
+        "end": 19
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "Sam O'Neil",
+        "start": 29,
+        "end": 39
+      }
+    ]
+  },
+  {
+    "text": "Ravi Kumar called twice. The second caller was also Ravi Kumar.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Ravi Kumar",
+        "start": 0,
+        "end": 10
+      },
+      {
+        "entity_type": "PERSON",
+        "value": "Ravi Kumar",
+        "start": 52,
+        "end": 62
+      }
+    ]
+  },
+  {
+    "text": "Please reply to <support.team@example.net> before Friday.",
+    "entities": [
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "support.team@example.net",
+        "start": 17,
+        "end": 41
+      }
+    ]
+  },
+  {
+    "text": "To: alpha@example.org\nCc: beta@example.com",
+    "entities": [
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "alpha@example.org",
+        "start": 4,
+        "end": 21
+      },
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "beta@example.com",
+        "start": 26,
+        "end": 42
+      }
+    ]
+  },
+  {
+    "text": "Forward sales_42@example.com to sales_42@example.com.",
+    "entities": [
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "sales_42@example.com",
+        "start": 8,
+        "end": 28
+      },
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "sales_42@example.com",
+        "start": 32,
+        "end": 52
+      }
+    ]
+  },
+  {
+    "text": "Write to contact@lab.example.org, quoting ticket 4923.",
+    "entities": [
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "contact@lab.example.org",
+        "start": 9,
+        "end": 32
+      }
+    ]
+  },
+  {
+    "text": "My mobile is 6000000001. Call after lunch.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "6000000001",
+        "start": 13,
+        "end": 23
+      }
+    ]
+  },
+  {
+    "text": "WhatsApp me on 7000000002 tomorrow.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "7000000002",
+        "start": 15,
+        "end": 25
+      }
+    ]
+  },
+  {
+    "text": "Text +918000000003 after 18:30.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "+918000000003",
+        "start": 5,
+        "end": 18
+      }
+    ]
+  },
+  {
+    "text": "Reach me at 91-9000000004 or desk@example.net.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "91-9000000004",
+        "start": 12,
+        "end": 25
+      },
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "desk@example.net",
+        "start": 29,
+        "end": 45
+      }
+    ]
+  },
+  {
+    "text": "For US support dial +1 202-555-0114.",
+    "entities": [
+      {
+        "entity_type": "PHONE_NUMBER",
+        "value": "+1 202-555-0114",
+        "start": 20,
+        "end": 35
+      }
+    ]
+  },
+  {
+    "text": "Call (212) 555-0119 or mobile +91-7000000005.",
+    "entities": [
+      {
+        "entity_type": "PHONE_NUMBER",
+        "value": "(212) 555-0119",
+        "start": 5,
+        "end": 19
+      },
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "+91-7000000005",
+        "start": 30,
+        "end": 44
+      }
+    ]
+  },
+  {
+    "text": "The applicant's PAN is ZZZPZ0001Z.",
+    "entities": [
+      {
+        "entity_type": "IN_PAN",
+        "value": "ZZZPZ0001Z",
+        "start": 23,
+        "end": 33
+      }
+    ]
+  },
+  {
+    "text": "pan: abcpe0002q / invoice: 66748",
+    "entities": [
+      {
+        "entity_type": "IN_PAN",
+        "value": "abcpe0002q",
+        "start": 5,
+        "end": 15
+      }
+    ]
+  },
+  {
+    "text": "Compare PAN ABCDE1234F with PAN ZZZPZ0001Z.",
+    "entities": [
+      {
+        "entity_type": "IN_PAN",
+        "value": "ABCDE1234F",
+        "start": 12,
+        "end": 22
+      },
+      {
+        "entity_type": "IN_PAN",
+        "value": "ZZZPZ0001Z",
+        "start": 32,
+        "end": 42
+      }
+    ]
+  },
+  {
+    "text": "Aadhaar: 2345 6789 0124; reference 120.",
+    "entities": [
+      {
+        "entity_type": "IN_AADHAAR",
+        "value": "2345 6789 0124",
+        "start": 9,
+        "end": 23
+      }
+    ]
+  },
+  {
+    "text": "Please verify Aadhaar 2345-6789-0124 and PAN ZZZPZ0001Z.",
+    "entities": [
+      {
+        "entity_type": "IN_AADHAAR",
+        "value": "2345-6789-0124",
+        "start": 22,
+        "end": 36
+      },
+      {
+        "entity_type": "IN_PAN",
+        "value": "ZZZPZ0001Z",
+        "start": 45,
+        "end": 55
+      }
+    ]
+  },
+  {
+    "text": "ID on the synthetic form: 234567890124 (Aadhaar).",
+    "entities": [
+      {
+        "entity_type": "IN_AADHAAR",
+        "value": "234567890124",
+        "start": 26,
+        "end": 38
+      }
+    ]
+  },
+  {
+    "text": "Supplier GSTIN [27ABCDE1234F1Z5] is on page 2.",
+    "entities": [
+      {
+        "entity_type": "IN_GSTIN",
+        "value": "27ABCDE1234F1Z5",
+        "start": 16,
+        "end": 31
+      }
+    ]
+  },
+  {
+    "text": "Billing: GSTIN 27abcde1234f1z5, email tax@example.org.",
+    "entities": [
+      {
+        "entity_type": "IN_GSTIN",
+        "value": "27abcde1234f1z5",
+        "start": 15,
+        "end": 30
+      },
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "tax@example.org",
+        "start": 38,
+        "end": 53
+      }
+    ]
+  },
+  {
+    "text": "Use GSTIN 27ABCDE1234F1Z5 for the invoice dated 2025-10-31.",
+    "entities": [
+      {
+        "entity_type": "IN_GSTIN",
+        "value": "27ABCDE1234F1Z5",
+        "start": 10,
+        "end": 25
+      }
+    ]
+  },
+  {
+    "text": "A/C: 000123456789; transfer Rs. 500.",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "000123456789",
+        "start": 5,
+        "end": 17
+      }
+    ]
+  },
+  {
+    "text": "Account no. 0001-2345-6789 is pending review.",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "0001-2345-6789",
+        "start": 12,
+        "end": 26
+      }
+    ]
+  },
+  {
+    "text": "Bank account: 111 222 333 (test only).",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "111 222 333",
+        "start": 14,
+        "end": 25
+      }
+    ]
+  },
+  {
+    "text": "Refund to my savings account ending in 1234. Full bank account number: 000000000000000042.",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "000000000000000042",
+        "start": 71,
+        "end": 89
+      }
+    ]
+  },
+  {
+    "text": "For the transfer use bank acct. 000987654321.",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "000987654321",
+        "start": 32,
+        "end": 44
+      }
+    ]
+  },
+  {
+    "text": "Test card: 4242424242424242. Total: $18.75.",
+    "entities": [
+      {
+        "entity_type": "CREDIT_CARD",
+        "value": "4242424242424242",
+        "start": 11,
+        "end": 27
+      }
+    ]
+  },
+  {
+    "text": "Charge the demo card 5555-5555-5555-4444 once.",
+    "entities": [
+      {
+        "entity_type": "CREDIT_CARD",
+        "value": "5555-5555-5555-4444",
+        "start": 21,
+        "end": 40
+      }
+    ]
+  },
+  {
+    "text": "Sandbox card 378282246310005 expires 12/30.",
+    "entities": [
+      {
+        "entity_type": "CREDIT_CARD",
+        "value": "378282246310005",
+        "start": 13,
+        "end": 28
+      }
+    ]
+  },
+  {
+    "text": "The test payment on 4111111111111111 came from 192.0.2.19.",
+    "entities": [
+      {
+        "entity_type": "CREDIT_CARD",
+        "value": "4111111111111111",
+        "start": 20,
+        "end": 36
+      },
+      {
+        "entity_type": "IP_ADDRESS",
+        "value": "192.0.2.19",
+        "start": 47,
+        "end": 57
+      }
+    ]
+  },
+  {
+    "text": "Proxy 198.51.100.12:8080 forwarded to 203.0.113.27.",
+    "entities": [
+      {
+        "entity_type": "IP_ADDRESS",
+        "value": "198.51.100.12",
+        "start": 6,
+        "end": 19
+      },
+      {
+        "entity_type": "IP_ADDRESS",
+        "value": "203.0.113.27",
+        "start": 38,
+        "end": 50
+      }
+    ]
+  },
+  {
+    "text": "IPv6 test host: 2001:db8::42.",
+    "entities": [
+      {
+        "entity_type": "IP_ADDRESS",
+        "value": "2001:db8::42",
+        "start": 16,
+        "end": 28
+      }
+    ]
+  },
+  {
+    "text": "Check https://192.0.2.8/status at noon.",
+    "entities": [
+      {
+        "entity_type": "IP_ADDRESS",
+        "value": "192.0.2.8",
+        "start": 14,
+        "end": 23
+      }
+    ]
+  },
+  {
+    "text": "User Nila Bose logged in from 203.0.113.7 using nila@example.org.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Nila Bose",
+        "start": 5,
+        "end": 14
+      },
+      {
+        "entity_type": "IP_ADDRESS",
+        "value": "203.0.113.7",
+        "start": 30,
+        "end": 41
+      },
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "nila@example.org",
+        "start": 48,
+        "end": 64
+      }
+    ]
+  },
+  {
+    "text": "Please send the report by Monday.",
+    "entities": []
+  },
+  {
+    "text": "Order ID 456789. Price Rs. 25000. Quantity 5.",
+    "entities": []
+  },
+  {
+    "text": "Meeting date: 2026-01-29 at 14:15. Room 302.",
+    "entities": []
+  },
+  {
+    "text": "Call support about order 9876543210. Do not share contact details.",
+    "entities": []
+  },
+  {
+    "text": "Invoice 000123456789 is due in 30 days.",
+    "entities": []
+  },
+  {
+    "text": "Release 3.14.15 is ready for review.",
+    "entities": []
+  },
+  {
+    "text": "Invalid card checksum: 4111 1111 1111 1112.",
+    "entities": []
+  },
+  {
+    "text": "The price fell from INR 1,25,000 to INR 99,999.",
+    "entities": []
+  },
+  {
+    "text": "Please fix this incomplete address: demo@.",
+    "entities": []
+  },
+  {
+    "text": "A/C maintenance costs Rs. 1200 per year.",
+    "entities": []
+  },
+  {
+    "text": "Explain the difference between Python and Django in simple terms.",
+    "entities": []
   }
 ]

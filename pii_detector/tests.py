@@ -1,12 +1,85 @@
 """Behavioral tests for the local Presidio detection service."""
 
+from unittest.mock import Mock
+
 from django.test import SimpleTestCase
+
+from ai_gateway.services.message_processing import DetectionOrRedactionError, process_message
+from entity_matcher.services.entity_matching_service import match_person_entities
 
 from pii_detector.recognizers.indian import IndianBankAccountRecognizer
 from pii_detector.services.detection_service import SUPPORTED_ENTITY_TYPES, detect_pii
 
 
 class DetectPiiTests(SimpleTestCase):
+    def test_name_contexts_preserve_exact_boundaries(self):
+        for prefix, name in [
+            ("My name is ", "ravi kumar"), ("Please contact ", "R. Kumar"),
+            ("The applicant is ", "Vinay A J"), ("Kindly inform Dr. ", "Priya Sharma"),
+            ("Please inform ", "A. B. Rao"),
+        ]:
+            with self.subTest(context=prefix):
+                text = prefix + name + "."
+                people = [d for d in detect_pii(text) if d["entity_type"] == "PERSON"]
+                self.assertEqual([(d["start"], d["end"]) for d in people],
+                                 [(len(prefix), len(text) - 1)])
+                self.assertTrue(people[0]["value"] == name)
+
+    def test_first_reference_after_one_full_name(self):
+        text = "Ravi Kumar submitted the application. Please inform Ravi about the result."
+        matches = match_person_entities(detect_pii(text))
+        self.assertEqual([m["entity_id"] for m in matches], ["PERSON_1", "PERSON_1"])
+
+    def test_shared_first_name_is_protected_but_separate(self):
+        text = "Invite Rina Shah and Dr. Rina Bose. Please inform Rina."
+        matches = match_person_entities(detect_pii(text))
+        self.assertEqual(len({m["entity_id"] for m in matches}), 3)
+        self.assertEqual(matches[-1]["matching_level"], "medium")
+
+    def test_mobile_contexts_and_grouping(self):
+        for cue in ("WhatsApp", "WhatsApp number", "Message me on", "Text me at",
+                    "Contact number", "Mobile no.", "Call me at", "Reach me on", "Call Mira at"):
+            for value in ("7000012345", "70000 12345", "700-001-2345", "+91-70000-12345"):
+                with self.subTest(cue=cue, length=len(value)):
+                    self.assert_detected(f"{cue} {value}.", "IN_PHONE_NUMBER", value)
+
+    def test_mobile_cue_does_not_transfer_to_ids(self):
+        for label in ("Order ID", "Order number", "Invoice number", "Reference number",
+                      "Tracking ID", "Transaction ID", "Product ID"):
+            with self.subTest(label=label):
+                text = f"Call support about {label} 8000023456 and text me at 7000012345."
+                phones = [d for d in detect_pii(text) if d["entity_type"].endswith("PHONE_NUMBER")]
+                self.assertEqual([d["start"] for d in phones], [text.index("7000012345")])
+
+    def test_account_abbreviations(self):
+        for label in ("Bank acct.", "Bank acct no.", "Account no.", "Account number",
+                      "A/C", "A/c No.", "Acct number", "Bank A/C", "Beneficiary account number"):
+            with self.subTest(label=label):
+                self.assert_detected(f"{label}: 000123456789.", "IN_BANK_ACCOUNT", "000123456789")
+
+    def test_negative_contexts(self):
+        for text in ("Please contact customer service.", "My name is not available.",
+                     "Invoice number 8000023456, price Rs. 9999. Call tomorrow.",
+                     "Bank acct. fees for transaction ID 123456789012 are Rs 350."):
+            self.assertFalse(detect_pii(text), "Unexpected detection in negative fixture")
+
+    def test_mixed_local_round_trip(self):
+        text = "My name is ravi kumar. WhatsApp 70000 12345. Bank acct. 000123456789."
+        ai = Mock(side_effect=lambda sanitized: sanitized)
+        result = process_message(text, ai_generator=ai)
+        ai.assert_called_once_with("My name is [PERSON_1]. WhatsApp [PHONE_1]. Bank acct. [BANK_ACCOUNT_1].")
+        self.assertTrue(result["restored_response"] == text)
+        self.assertNotIn("placeholder_mapping", result)
+
+    def test_overlaps_block_external_request(self):
+        text = "Contact R. Kumar."
+        spans = [{"entity_type": "PERSON", "start": i, "end": 16, "value": text[i:16]}
+                 for i in (8, 11)]
+        ai = Mock()
+        with self.assertRaises(DetectionOrRedactionError):
+            process_message(text, detector=lambda _: spans, ai_generator=ai)
+        ai.assert_not_called()
+
     def assert_detected(self, text, entity_type, value):
         matches = [
             result

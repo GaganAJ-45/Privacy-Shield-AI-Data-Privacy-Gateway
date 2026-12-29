@@ -86,6 +86,7 @@ def generate_response(sanitized_text: str) -> str:
                     raise
                 response = _request(client, fallback, sanitized_text)
             reply = response.output_text
+            response_status = response.status
     except GeminiUnavailableError:
         raise
     except Exception as exc:
@@ -97,7 +98,7 @@ def generate_response(sanitized_text: str) -> str:
             raise GeminiAuthenticationError("Gemini access denied.") from None
         raise GeminiServiceError("Gemini request failed.") from None
 
-    if response.status != "completed" or not isinstance(reply, str) or not reply.strip():
+    if response_status != "completed" or not isinstance(reply, str) or not reply.strip():
         raise GeminiServiceError("Gemini returned no complete answer.")
     if set(_TOKEN.findall(reply)) - set(_TOKEN.findall(sanitized_text)):
         raise GeminiPlaceholderError("Gemini returned an unknown placeholder.")

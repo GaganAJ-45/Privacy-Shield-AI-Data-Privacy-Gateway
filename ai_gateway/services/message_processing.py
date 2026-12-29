@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from typing import Any, Callable, Mapping, Sequence
 
 from pii_detector.services.detection_service import detect_pii
-from redactor.services.redaction_service import redact_message
+from privacy_shield.events import emit
+from privacy_shield.exceptions import (
+    DetectionError, DetectionOrRedactionError, EntityMatchingError,
+    MessageTooLong, MessageValidationError, RedactionError,
+)
+from redactor.services.redaction_service import ENTITY_PLACEHOLDERS, redact_message
 from restoration.services.restoration_service import RestorationError, restore_response
 
 from ai_gateway.services.gemini_service import GeminiServiceError, generate_response
@@ -14,12 +20,35 @@ from ai_gateway.services.gemini_service import GeminiServiceError, generate_resp
 MAX_MESSAGE_LENGTH = 2000
 
 
-class MessageValidationError(ValueError):
-    """Raised for missing, blank, or oversized messages."""
+def validate_message(message):
+    if not isinstance(message, str) or not message.strip():
+        raise MessageValidationError("Enter a message before processing.")
+    if len(message) > MAX_MESSAGE_LENGTH:
+        raise MessageTooLong(f"Messages must be {MAX_MESSAGE_LENGTH:,} characters or fewer.")
 
 
-class DetectionOrRedactionError(RuntimeError):
-    """Raised when local privacy processing cannot be trusted to have succeeded."""
+def _validate_mapping(message, detections, sanitized, mapping):
+    """Bind each new token to its first source span, including shared aliases."""
+    if not isinstance(mapping, Mapping):
+        raise DetectionOrRedactionError("Invalid redaction mapping.")
+    expected = {}
+    cursor = offset = 0
+    seen = set()
+    for item in sorted(detections, key=lambda row: row["start"]):
+        start, end = item["start"], item["end"]
+        if (start, end) in seen:  # Exact duplicate phone recognizers.
+            continue
+        seen.add((start, end))
+        offset += start - cursor
+        family = ENTITY_PLACEHOLDERS[item["entity_type"]]
+        match = re.match(rf"\[{family}_[1-9][0-9]*\]", sanitized[offset:])
+        if not match or match.group() in message:
+            raise DetectionOrRedactionError("Invalid replacement token.")
+        expected.setdefault(match.group(), message[start:end])
+        offset += len(match.group())
+        cursor = end
+    if expected != mapping:
+        raise DetectionOrRedactionError("Inconsistent redaction mapping.")
 
 
 def process_message(
@@ -35,12 +64,7 @@ def process_message(
     Detection records and the redactor's placeholder mapping remain in memory
     in this function and are not returned to the browser or persisted.
     """
-    if not isinstance(message, str) or not message.strip():
-        raise MessageValidationError("Enter a message before processing.")
-    if len(message) > MAX_MESSAGE_LENGTH:
-        raise MessageValidationError(
-            f"Messages must be {MAX_MESSAGE_LENGTH:,} characters or fewer."
-        )
+    validate_message(message)
 
     local_detector = detector or detect_pii
     local_redactor = redactor or redact_message
@@ -49,19 +73,21 @@ def process_message(
     try:
         detections = local_detector(message)
         if not isinstance(detections, Sequence) or isinstance(detections, (str, bytes)):
-            raise DetectionOrRedactionError("Detection returned an invalid result.")
+            raise DetectionError()
+    except Exception:
+        raise DetectionError() from None
+    try:
         redaction = local_redactor(message, detections)
-    except DetectionOrRedactionError:
+    except EntityMatchingError:
         raise
     except Exception:
-        # Never return detector/redactor exceptions because they may include input data.
-        raise DetectionOrRedactionError("Local privacy processing failed.") from None
+        raise RedactionError() from None
 
     if not isinstance(redaction, Mapping) or redaction.get("redaction_success") is not True:
-        raise DetectionOrRedactionError("Redaction did not validate.")
+        raise RedactionError("Redaction did not validate.")
     sanitized_text = redaction.get("redacted_message")
     if not isinstance(sanitized_text, str):
-        raise DetectionOrRedactionError("Redaction did not return sanitized text.")
+        raise RedactionError("Redaction did not return sanitized text.")
 
     # Re-scan the resulting text locally. Any remaining supported entity or an
     # inability to complete this validation blocks the provider request.
@@ -86,6 +112,8 @@ def process_message(
     except Exception:
         raise DetectionOrRedactionError("Redaction output could not be validated.") from None
 
+    mapping = redaction.get("placeholder_mapping")
+    _validate_mapping(message, detections, sanitized_text, mapping)
     counts = Counter(
         item.get("entity_type")
         for item in detections
@@ -100,6 +128,7 @@ def process_message(
         "total_detected_entities": sum(counts.values()),
     }
 
+    emit("application", "privacy", entity_count=local_result["total_detected_entities"])
     try:
         reply = send_to_ai(sanitized_text)
         if not isinstance(reply, str) or not reply.strip():
@@ -110,8 +139,8 @@ def process_message(
         raise
 
     try:
-        restored = restore_response(reply, redaction.get("placeholder_mapping"))
-    except (TypeError, RestorationError):
+        restored = restore_response(reply, mapping)
+    except Exception:
         raise RestorationError("Response restoration failed.") from None
     return {
         **local_result,

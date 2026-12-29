@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
 from entity_matcher.services.entity_matching_service import match_person_entities, normalize_name
+from privacy_shield.exceptions import EntityMatchingError
 
 ENTITY_PLACEHOLDERS = {
     "PERSON": "PERSON",
@@ -73,7 +74,10 @@ def redact_message(
     raw_items = list(detections)
     spans = _validate_and_prepare_spans(original_message, raw_items)
     if entity_matches is None:
-        entity_matches = match_person_entities(raw_items)
+        try:
+            entity_matches = match_person_entities(raw_items)
+        except Exception:
+            raise EntityMatchingError() from None
     elif isinstance(entity_matches, (str, bytes)) or not isinstance(entity_matches, Sequence):
         raise TypeError("entity_matches must be a sequence of matching records")
 
