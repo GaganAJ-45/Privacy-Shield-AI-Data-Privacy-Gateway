@@ -29,7 +29,12 @@ class GeminiServiceTests(SimpleTestCase):
         response = self.client.post("/process/", {"message": "Contact demo@example.com."})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["ai_response"], "Reply to [EMAIL_1].")
-        self.assertNotIn("demo@example.com", response.content.decode())
+        payload = response.json()
+        self.assertTrue(payload["restoration_success"])
+        self.assertEqual(payload.pop("restored_response"), "  Reply to demo@example.com.  ")
+        self.assertNotIn("demo@example.com", str(payload))
+        self.assertNotIn("placeholder_mapping", payload)
+        self.assertIn("no-store", response["Cache-Control"])
         create.assert_called_once_with(
             model="gemini-3.8-flash", input="Contact [EMAIL_1].",
             system_instruction=PLACEHOLDER_INSTRUCTIONS,
@@ -61,6 +66,18 @@ class GeminiServiceTests(SimpleTestCase):
         self.assertNotIn("placeholder_mapping", response.json())
         self.assertNotIn("demo@example.com", response.content.decode())
         client.assert_not_called()
+
+    def test_bad_reply_never_retries_or_exposes_partial_restoration(self, client):
+        create = client.return_value.__enter__.return_value.interactions.create
+        for token in ("[EMAIL_2]", "[EMAIL_bad]"):
+            create.reset_mock()
+            create.return_value = Mock(status="completed", output_text=f"[EMAIL_1] and {token}")
+            response = self.client.post("/process/", {"message": "Contact demo@example.com."})
+            self.assertEqual(response.status_code, 502)
+            self.assertFalse(response.json()["restoration_success"])
+            self.assertEqual(set(response.json()), {"restoration_success", "error"})
+            self.assertNotIn("demo@example.com", response.content.decode())
+            create.assert_called_once()
 
     def test_sdk_failure_is_safe(self, client):
         create = client.return_value.__enter__.return_value.interactions.create

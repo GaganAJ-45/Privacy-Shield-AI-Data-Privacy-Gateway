@@ -4,6 +4,7 @@ from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
+from restoration.services.restoration_service import RestorationError
 
 from ai_gateway.services.message_processing import (
     MAX_MESSAGE_LENGTH,
@@ -14,6 +15,7 @@ from ai_gateway.services.message_processing import (
 from ai_gateway.services.gemini_service import (
     GeminiAuthenticationError,
     GeminiConfigurationError,
+    GeminiPlaceholderError,
     GeminiRateLimitError,
     GeminiServiceError,
     GeminiUnavailableError,
@@ -38,6 +40,11 @@ def process_message_view(request):
         result = process_message(message)
     except MessageValidationError as exc:
         return JsonResponse({"error": str(exc)}, status=400)
+    except (RestorationError, GeminiPlaceholderError):
+        return JsonResponse(
+            {"error": "The response could not be restored safely.", "restoration_success": False},
+            status=502,
+        )
     except GeminiServiceError as exc:
         status, error = 502, "Gemini could not complete this request. Please try again."
         if isinstance(exc, GeminiConfigurationError):

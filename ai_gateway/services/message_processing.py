@@ -7,6 +7,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from pii_detector.services.detection_service import detect_pii
 from redactor.services.redaction_service import redact_message
+from restoration.services.restoration_service import RestorationError, restore_response
 
 from ai_gateway.services.gemini_service import GeminiServiceError, generate_response
 
@@ -107,4 +108,14 @@ def process_message(
         # Only the validated preview and aggregate counts can leave this function.
         exc.local_result = local_result
         raise
-    return {**local_result, "ai_response": reply.strip()}
+
+    try:
+        restored = restore_response(reply, redaction.get("placeholder_mapping"))
+    except (TypeError, RestorationError):
+        raise RestorationError("Response restoration failed.") from None
+    return {
+        **local_result,
+        "ai_response": reply.strip(),
+        "restored_response": restored,
+        "restoration_success": True,
+    }

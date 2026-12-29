@@ -24,6 +24,10 @@ class GeminiServiceError(RuntimeError):
     local_result: dict | None = None
 
 
+class GeminiPlaceholderError(GeminiServiceError):
+    """The model introduced a token absent from the sanitized input."""
+
+
 class GeminiConfigurationError(GeminiServiceError):
     """Missing local credentials."""
 
@@ -96,5 +100,5 @@ def generate_response(sanitized_text: str) -> str:
     if response.status != "completed" or not isinstance(reply, str) or not reply.strip():
         raise GeminiServiceError("Gemini returned no complete answer.")
     if set(_TOKEN.findall(reply)) - set(_TOKEN.findall(sanitized_text)):
-        raise GeminiServiceError("Gemini returned an unknown placeholder.")
-    return reply.strip()
+        raise GeminiPlaceholderError("Gemini returned an unknown placeholder.")
+    return reply
