@@ -1,0 +1,16 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Privacy Shield personal information protection dashboard">
+  <meta name="theme-color" content="#102743">
+  <title>{% block title %}Privacy Shield{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  {% block body %}{% endblock %}
+  <script src="{% static 'js/dashboard.js' %}" defer></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+[
+  {
+    "text": "Please contact Maria Garcia at maria.garcia@example.com about order 48291.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Maria Garcia",
+        "start": 15,
+        "end": 27
+      },
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "maria.garcia@example.com",
+        "start": 31,
+        "end": 55
+      }
+    ]
+  },
+  {
+    "text": "Call me at (415) 555-0136 after 3 pm.",
+    "entities": [
+      {
+        "entity_type": "PHONE_NUMBER",
+        "value": "(415) 555-0136",
+        "start": 11,
+        "end": 25
+      }
+    ]
+  },
+  {
+    "text": "The server at 192.168.1.25 reported an error.",
+    "entities": [
+      {
+        "entity_type": "IP_ADDRESS",
+        "value": "192.168.1.25",
+        "start": 14,
+        "end": 26
+      }
+    ]
+  },
+  {
+    "text": "Payment card 4111 1111 1111 1111 was used for the test purchase.",
+    "entities": [
+      {
+        "entity_type": "CREDIT_CARD",
+        "value": "4111 1111 1111 1111",
+        "start": 13,
+        "end": 32
+      }
+    ]
+  },
+  {
+    "text": "Order 48291 contains 3 items; subtotal $29.95; shipped in 2 days.",
+    "entities": []
+  },
+  {
+    "text": "My name is Jordan Lee; email jordan.lee@example.com or phone +1 212-555-0184.",
+    "entities": [
+      {
+        "entity_type": "PERSON",
+        "value": "Jordan Lee",
+        "start": 11,
+        "end": 21
+      },
+      {
+        "entity_type": "EMAIL_ADDRESS",
+        "value": "jordan.lee@example.com",
+        "start": 29,
+        "end": 51
+      },
+      {
+        "entity_type": "PHONE_NUMBER",
+        "value": "+1 212-555-0184",
+        "start": 61,
+        "end": 76
+      }
+    ]
+  },
+  {
+    "text": "This is a routine note about the weather.",
+    "entities": []
+  },
+  {
+    "text": "PAN supplied: ABCDE1234F for synthetic onboarding.",
+    "entities": [
+      {
+        "entity_type": "IN_PAN",
+        "value": "ABCDE1234F",
+        "start": 14,
+        "end": 24
+      }
+    ]
+  },
+  {
+    "text": "Aadhaar number: 234567890124.",
+    "entities": [
+      {
+        "entity_type": "IN_AADHAAR",
+        "value": "234567890124",
+        "start": 16,
+        "end": 28
+      }
+    ]
+  },
+  {
+    "text": "GSTIN: 27ABCDE1234F1Z5.",
+    "entities": [
+      {
+        "entity_type": "IN_GSTIN",
+        "value": "27ABCDE1234F1Z5",
+        "start": 7,
+        "end": 22
+      }
+    ]
+  },
+  {
+    "text": "Mobile 9876543210; +91 9876543210; +91-9876543210; 91 9876543210.",
+    "entities": [
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "9876543210",
+        "start": 7,
+        "end": 17
+      },
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "+91 9876543210",
+        "start": 19,
+        "end": 33
+      },
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "+91-9876543210",
+        "start": 35,
+        "end": 49
+      },
+      {
+        "entity_type": "IN_PHONE_NUMBER",
+        "value": "91 9876543210",
+        "start": 51,
+        "end": 64
+      }
+    ]
+  },
+  {
+    "text": "Bank account number 123456789012 is synthetic test data.",
+    "entities": [
+      {
+        "entity_type": "IN_BANK_ACCOUNT",
+        "value": "123456789012",
+        "start": 20,
+        "end": 32
+      }
+    ]
+  },
+  {
+    "text": "Order 9876543210; invoice 123456789; total Rs 123456789012.",
+    "entities": []
+  },
+  {
+    "text": "Malformed PAN ABCDE12345F, invalid checksum Aadhaar 234567890123, and GSTIN 27ABCDE1234F1Z6.",
+    "entities": []
+  }
+]
