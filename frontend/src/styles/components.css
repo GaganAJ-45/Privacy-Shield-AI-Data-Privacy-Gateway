@@ -1,0 +1,225 @@
+:focus-visible,
+.themes:has(select:focus-visible) {
+  outline: var(--focus);
+  outline-offset: 4px;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.themes,
+.action,
+.badge,
+.toast {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sm);
+}
+.themes,
+.action {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.themes {
+  position: relative;
+  border-radius: var(--round);
+  gap: 0;
+  padding: 2px;
+}
+.themes button,
+.toast button,
+.modal-close,
+.control button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--muted);
+  flex: none;
+}
+.themes button:hover,
+.control button:hover,
+.toast button:hover,
+.modal-close:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.themes [aria-pressed='true'] {
+  color: var(--text);
+  background: #8873ff42;
+}
+.themes select,
+.compact-icon {
+  display: none;
+}
+@media (max-width: 600px) {
+  .themes button {
+    display: none;
+  }
+  .themes {
+    width: 44px;
+    height: 44px;
+  }
+  .themes select,
+  .compact-icon {
+    display: block;
+  }
+  .themes select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+  }
+}
+.action {
+  border-radius: var(--radius);
+  min-height: 56px;
+  padding: 0 32px;
+  font-size: var(--body);
+  font-weight: 680;
+  gap: 14px;
+  transition:
+    filter var(--quick),
+    background-color var(--smooth),
+    border-color var(--quick);
+}
+.primary {
+  background: linear-gradient(112deg, var(--primary), #563adb);
+  color: white;
+  box-shadow:
+    0 9px 32px #703cff4d,
+    inset 0 1px #ffffff40;
+}
+.secondary {
+  box-shadow: inset 0 1px #ffffff12;
+}
+.action.outline,
+.ghost {
+  background: transparent;
+  outline-style: none;
+}
+.action.outline:focus-visible,
+.action.ghost:focus-visible {
+  outline: var(--focus);
+}
+.ghost {
+  border-color: transparent;
+}
+.danger {
+  background: #bd1a40;
+  color: white;
+}
+.action:hover:not(:disabled) {
+  filter: brightness(1.08);
+  border-color: var(--violet);
+}
+.glass {
+  padding: clamp(20px, 4vw, 46px);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  backdrop-filter: blur(22px);
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+.field {
+  display: grid;
+  gap: var(--sm);
+  font-size: var(--small);
+  font-weight: 600;
+}
+.control {
+  position: relative;
+}
+.control input {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  border-radius: var(--radius);
+  font-size: var(--body);
+  padding: 12px 16px;
+}
+.control:has(button) input {
+  padding-right: 52px;
+}
+.control button {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.control [aria-invalid='true'] {
+  border-color: var(--error);
+}
+.field small {
+  color: var(--error);
+  font-size: var(--small);
+}
+.spinner {
+  width: 1.15em;
+  height: 1.15em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin 0.75s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.skeleton {
+  background: var(--line);
+  border-radius: var(--radius);
+  animation: pulse 1.4s ease infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+.badge {
+  color: var(--info);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-size: var(--small);
+  font-weight: 650;
+  padding: 5px 12px;
+  border-radius: var(--round);
+}
+[data-status='success'] {
+  color: var(--success);
+}
+[data-status='error'] {
+  color: var(--error);
+}
+[data-status='warning'] {
+  color: var(--warning);
+}
+.toast {
+  padding: 8px 12px 8px 18px;
+  border-radius: var(--radius);
+  flex-wrap: wrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+dialog {
+  margin: auto;
+  width: min(480px, 92vw);
+  background: transparent;
+  border: none;
+  border-radius: var(--card-radius);
+}
+dialog::backdrop {
+  background: #03051cb8;
+}
+dialog h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}

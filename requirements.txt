@@ -1,4 +1,9 @@
 Django==6.1.4
+mysqlclient==2.3.2
+phonenumbers==9.0.45
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+drf-spectacular-sidecar==2026.10.1
 presidio-analyzer==2.2.366
 spacy==3.8.21
 en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

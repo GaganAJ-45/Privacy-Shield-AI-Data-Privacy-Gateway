@@ -11,6 +11,17 @@ from uuid import UUID
 
 class Code(StrEnum):
     INVALID_INPUT = "INVALID_INPUT"
+    INVALID_CREDENTIALS = "INVALID_CREDENTIALS"
+    AUTHENTICATION_REQUIRED = "AUTHENTICATION_REQUIRED"
+    SESSION_EXPIRED = "SESSION_EXPIRED"
+    CSRF_FAILED = "CSRF_FAILED"
+    RATE_LIMIT_EXCEEDED = "RATE_LIMIT_EXCEEDED"
+    REGISTRATION_FAILED = "REGISTRATION_FAILED"
+    PASSWORD_MISMATCH = "PASSWORD_MISMATCH"
+    WEAK_PASSWORD = "WEAK_PASSWORD"
+    INVALID_PHONE_NUMBER = "INVALID_PHONE_NUMBER"
+    TERMS_NOT_ACCEPTED = "TERMS_NOT_ACCEPTED"
+    RATE_LIMITED = "RATE_LIMITED"
     ACCESS_DENIED = "ACCESS_DENIED"
     DETECTION_FAILED = "DETECTION_FAILED"
     ENTITY_MATCHING_FAILED = "ENTITY_MATCHING_FAILED"
@@ -23,7 +34,8 @@ class Code(StrEnum):
 
 request_id = ContextVar("request_id", default=None)
 STAGES = frozenset({"request", "validation", "detection", "matching", "redaction",
-                    "privacy", "provider", "restoration", "internal"})
+                    "privacy", "provider", "restoration", "internal", "registration",
+                    "login", "logout", "session"})
 
 
 class MetadataFormatter(logging.Formatter):

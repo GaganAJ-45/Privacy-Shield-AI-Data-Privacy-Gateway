@@ -10,7 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import dotenv_values
 
 from .events import logging_config
 
@@ -40,6 +44,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'drf_spectacular',
+    'drf_spectacular_sidecar',
     'accounts.apps.AccountsConfig',
     'message_processor.apps.MessageProcessorConfig',
     'pii_detector.apps.PiiDetectorConfig',
@@ -52,6 +59,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'privacy_shield.middleware.RequestTrackingMiddleware',
+    'ai_gateway.api.middleware.ApiBoundaryMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -62,6 +70,35 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'privacy_shield.urls'
+
+REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.BasicAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "EXCEPTION_HANDLER": "ai_gateway.api.errors.handle_exception",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Privacy Shield",
+    "VERSION": "1.0",
+    "DESCRIPTION": (
+        "Local session workflow: GET /api/v1/auth/csrf/, retain cookies and send "
+        "X-CSRFToken on POST. Register, log in, refresh the token, check /api/v1/auth/me/, "
+        "process a synthetic message and log out. Swagger users should reload this page after "
+        "login to use the rotated CSRF token. Do not copy session IDs into request bodies."
+    ),
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SERVE_AUTHENTICATION": [],
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
+    "SWAGGER_UI_SETTINGS": {"persistAuthorization": False, "validatorUrl": None},
+}
 
 TEMPLATES = [
     {
@@ -84,12 +121,55 @@ WSGI_APPLICATION = 'privacy_shield.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+def _mysql_settings():
+    # Keep file values local to this function. Preserve literal password characters.
+    config = dotenv_values(BASE_DIR / ".env", interpolate=False)
+
+    def value(key, default=""):
+        return os.environ.get(key, config.get(key, default)) or ""
+
+    user = value("DB_USER").strip()
+    password = value("DB_PASSWORD")
+    if not user or not password or user == "your_mysql_user" or password == "your_mysql_password":
+        raise ImproperlyConfigured("Set DB_USER and DB_PASSWORD in the local .env or environment.")
+
+    name = value("DB_NAME", "privacy_shield").strip()
+    host = value("DB_HOST", "127.0.0.1").strip()
+    port = value("DB_PORT", "3306").strip()
+    if not name or not host or not port.isdecimal() or len(port) > 5 or not 1 <= int(port) <= 65535:
+        raise ImproperlyConfigured("Check DB_NAME, DB_HOST and DB_PORT in the local MySQL configuration.")
+    return {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": name,
+        "USER": user,
+        "PASSWORD": password,
+        "HOST": host,
+        "PORT": port,
+        "OPTIONS": {"charset": "utf8mb4"},
+        "TEST": {"NAME": f"test_{name}", "CHARSET": "utf8mb4"},
     }
-}
+
+
+DATABASES = {"default": _mysql_settings()}
+
+
+def _session_options():
+    config = dotenv_values(BASE_DIR / ".env", interpolate=False)
+    age = os.getenv("SESSION_COOKIE_AGE", config.get("SESSION_COOKIE_AGE", "3600"))
+    secure = os.getenv("SECURE_COOKIES", config.get("SECURE_COOKIES", "false"))
+    if not age or len(age) > 9 or not age.isdecimal() or int(age) < 1:
+        raise ImproperlyConfigured("SESSION_COOKIE_AGE must be positive seconds.")
+    if not secure or secure.lower() not in {"true", "false"}:
+        raise ImproperlyConfigured("SECURE_COOKIES must be true or false.")
+    return int(age), secure.lower() == "true"
+
+
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_AGE, SESSION_COOKIE_SECURE = _session_options()
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 
 
 # Password validation

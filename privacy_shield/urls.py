@@ -21,6 +21,7 @@ from django.urls import include, path
 from privacy_shield.views import dashboard, health_check
 
 urlpatterns = [
+    path('api/', include('ai_gateway.api.urls')),
     path('admin/', admin.site.urls),
     path('', dashboard, name='dashboard'),
     path('', include('ai_gateway.urls')),

@@ -3,6 +3,7 @@ from unittest.mock import Mock, patch
 
 from django.test import Client, SimpleTestCase, TestCase
 from django.urls import reverse
+from tests import FormUserMixin
 
 from ai_gateway.services.message_processing import (
     MAX_MESSAGE_LENGTH,
@@ -22,7 +23,7 @@ from ai_gateway.services.gemini_service import (
 
 @patch.dict(os.environ, {"GEMINI_API_KEY": "dummy", "GEMINI_MODEL": "gemini-3.8-flash"})
 @patch("ai_gateway.services.gemini_service.genai.Client")
-class GeminiServiceTests(SimpleTestCase):
+class GeminiServiceTests(FormUserMixin, SimpleTestCase):
     def test_dashboard_sends_only_validated_text(self, client):
         create = client.return_value.__enter__.return_value.interactions.create
         create.return_value = Mock(status="completed", output_text="  Reply to [EMAIL_1].  ")
@@ -245,7 +246,7 @@ class MessageProcessingTests(SimpleTestCase):
                 self.assertNotIn("placeholder_mapping", result)
 
 
-class MessageProcessingViewTests(TestCase):
+class MessageProcessingViewTests(FormUserMixin, TestCase):
     def test_health_endpoint_remains_available(self):
         response = self.client.get("/health/")
 

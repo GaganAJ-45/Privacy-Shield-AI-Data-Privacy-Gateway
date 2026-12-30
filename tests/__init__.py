@@ -4,6 +4,7 @@ import os
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from django.contrib.auth.middleware import get_user
 from django.test import SimpleTestCase
 
 from ai_gateway.services.gemini_service import PLACEHOLDER_INSTRUCTIONS
@@ -17,7 +18,20 @@ def echo(**request):
     return answer(request["input"])
 
 
-class PipelineCase(SimpleTestCase):
+class FormUserMixin:
+    """Give database-free pipeline tests an authenticated form principal only."""
+    def setUp(self):
+        super().setUp()
+
+        def principal(request):
+            if request.path == "/process/":
+                return SimpleNamespace(is_authenticated=True, is_active=True)
+            return get_user(request)
+
+        self.enterContext(patch("django.contrib.auth.middleware.get_user", new=principal))
+
+
+class PipelineCase(FormUserMixin, SimpleTestCase):
     # SimpleTestCase forbids database queries, including writes.
     def setUp(self):
         super().setUp()

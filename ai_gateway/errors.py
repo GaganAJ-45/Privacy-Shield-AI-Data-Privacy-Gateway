@@ -43,9 +43,13 @@ ERRORS = (
 )
 
 
-def error_response(exc):
+def describe_error(exc):
     rule = next((row for row in ERRORS if isinstance(exc, row[0])), ERRORS[-1])
-    _, code, stage, status, message = rule
+    return rule[1:]
+
+
+def error_response(exc):
+    code, stage, status, message = describe_error(exc)
     payload = {"error": message}
     if code == Code.RESTORATION_FAILED:
         payload["restoration_success"] = False

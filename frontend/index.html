@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      let mode = 'dark'
+      try {
+        const saved = localStorage.getItem('privacy-shield-theme')
+        if (['light', 'dark', 'system'].includes(saved)) mode = saved
+      } catch {
+        // Storage may be unavailable in private browsing.
+      }
+      const root = document.documentElement
+      root.dataset.mode = mode
+      root.dataset.theme =
+        mode === 'system'
+          ? matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light'
+          : mode
+    </script>
+    <style>
+      html {
+        background: #06081b;
+      }
+      html[data-theme='light'] {
+        background: #f7f8ff;
+      }
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Protect your sensitive information before sharing it with AI."
+    />
+    <link rel="icon" href="/shield.svg" type="image/svg+xml" />
+    <title>Privacy Shield</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
