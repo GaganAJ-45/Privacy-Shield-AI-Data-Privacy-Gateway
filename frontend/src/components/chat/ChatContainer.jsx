@@ -30,7 +30,7 @@ function SaveConsent({ chat }) {
           />
           <Check size={13} aria-hidden="true" />
         </span>
-        Save message &amp; reply
+        Save conversation
       </label>
       <span
         className="consent-info"
@@ -56,7 +56,8 @@ function SaveConsent({ chat }) {
           <Info size={15} aria-hidden="true" />
         </button>
         <span role="tooltip" id={id} hidden={!open}>
-          Saves only this message and its final reply. Previous messages are never sent to AI.
+          When enabled, subsequent messages and replies are saved in this conversation. You can
+          disable saving at any time. Previous messages are never sent to the AI.
         </span>
       </span>
     </div>
@@ -115,9 +116,6 @@ export default function ChatContainer({ chat, composer, showPrivacy, viewPipelin
         </motion.div>
       </AnimatePresence>
       <div className="composer-dock">
-        {!chat.preview && chat.conversationTitle && (
-          <p className="conversation-current">{chat.conversationTitle}</p>
-        )}
         {!chat.preview && <SaveConsent chat={chat} />}
         {(chat.notice || chat.error) && (
           <Toast variant={chat.error ? 'error' : 'info'} onDismiss={chat.dismiss}>

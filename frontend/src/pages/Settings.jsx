@@ -72,10 +72,10 @@ export default function Settings() {
             Previous messages are not sent to Gemini.
           </li>
           <li>
-            <strong>Saving is off by default.</strong> Saving a message and its successful final
-            reply requires explicit approval for each Send or Submit edit using the checkbox in AI
-            Chat. It never automatically approves future saves. Retry and Regenerate remain
-            temporary.
+            <strong>Saving is off by default.</strong> Enable “Save conversation” in AI Chat to
+            save subsequent messages and successful final replies under one conversation. You can
+            disable it at any time; previously saved messages remain. New chats start with saving
+            disabled, and previous messages are never sent to Gemini.
           </li>
           <li>
             <strong>Separate analytics.</strong> Analytics stores detection counts, outcomes and

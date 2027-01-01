@@ -88,7 +88,7 @@ export default function useChat(preview) {
     const controller = new AbortController()
     historyLoad.current = controller
     storedRows.current = []
-    setState({ ...empty, conversationId: id, historyLoading: true })
+    setState({ ...empty, conversationId: id, saveHistory: true, historyLoading: true })
     try {
       const [conversation, page] = await Promise.all([
         getConversation(id, { signal: controller.signal }),
@@ -194,6 +194,7 @@ export default function useChat(preview) {
       }))
     setState({
       ...empty,
+      saveHistory: saveApproved,
       conversationId: state.conversationId,
       conversationTitle: state.conversationTitle,
       historyNextPage: state.historyNextPage,
@@ -251,6 +252,7 @@ export default function useChat(preview) {
         )
         return {
           ...empty,
+          saveHistory: p.saveHistory,
           conversationId: result.history?.saved ? result.history.conversation.id : p.conversationId,
           conversationTitle: result.history?.saved
             ? result.history.conversation.title
@@ -326,7 +328,7 @@ export default function useChat(preview) {
   function retryMessage(id) {
     if (isLoading || editingMessageId) return
     const user = messages.find((m) => m.id === id && m.role === 'user')
-    if (user) return run(user, messages, messages.find((m) => m.replyTo === id)?.id)
+    if (user) return run(user, messages, messages.find((m) => m.replyTo === id)?.id, state.saveHistory)
   }
   function regenerateResponse(id) {
     if (isLoading || editingMessageId) return
@@ -338,7 +340,7 @@ export default function useChat(preview) {
         'Regenerate this response? This sends the original message as a new AI request.',
       )
     )
-      return run(user, messages, response.id)
+      return run(user, messages, response.id, state.saveHistory)
   }
   function loadExample() {
     if (!preview || messages.length || draft) return
