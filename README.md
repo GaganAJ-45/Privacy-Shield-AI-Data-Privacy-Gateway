@@ -103,23 +103,30 @@ React with Node and serves it through Nginx on port 5173. Nginx proxies `/api`,
 the spaCy model, then runs Gunicorn on port 8000. MySQL uses `mysql:8.4` and is
 reachable by the backend at hostname `db`.
 
-~~~powershell
-docker compose build
-docker compose up
-~~~
-
-Open http://127.0.0.1:5173. Run migrations from another terminal:
+Create the Docker environment file first. `.env` is for normal local development,
+while `.env.docker` is used only by Compose. Replace its placeholder Gemini key
+and passwords privately.
 
 ~~~powershell
-docker compose exec backend python manage.py migrate
-docker compose logs
-docker compose down
+Copy-Item .env.docker.example .env.docker
+docker compose --env-file .env.docker up --build
 ~~~
 
-`docker compose down` keeps the named `mysql_data` volume. Do not add `-v` unless
-you intentionally want to delete Docker MySQL data. Database credentials are in
-the root `.env`, and the stack does not use `host.docker.internal` for database
-access. Windows development outside Docker continues to use the existing venv,
+Linux/macOS uses `cp .env.docker.example .env.docker`. Open
+http://localhost:5173. Run migrations from another terminal:
+
+~~~powershell
+docker compose --env-file .env.docker exec backend python manage.py migrate
+docker compose --env-file .env.docker logs
+docker compose --env-file .env.docker down
+~~~
+
+`DB_HOST=db` works because `db` is the Compose service name. The browser uses
+`VITE_API_BASE_URL=http://localhost:8000` for backend access. `docker compose down`
+keeps the named `mysql_data` volume. Do not add `-v` unless you intentionally
+want to delete Docker MySQL data. Real `.env` and `.env.docker` files must never
+be committed. The example files contain placeholders only. The stack does not
+use `host.docker.internal` for database access. Windows development continues to use the existing venv,
 Vite server and local MySQL configuration.
 
 ## Push to GitHub

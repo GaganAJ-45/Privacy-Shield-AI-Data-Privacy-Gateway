@@ -2,13 +2,17 @@ import axios from 'axios'
 import { readPipeline, readRequestId } from '../utils/pipeline'
 
 const timeout = Number(import.meta.env.VITE_API_TIMEOUT_MS)
-const base = new URL(import.meta.env.VITE_API_BASE_URL || '/api/v1', window.location.origin)
-if (base.origin !== window.location.origin) {
-  throw new Error('Configure a same-origin API base URL.')
-}
+const configuredBase = import.meta.env.VITE_API_BASE_URL || '/api/v1'
+const configuredUrl = new URL(configuredBase, window.location.origin)
+const apiPath = configuredUrl.pathname === '/' ? '/api/v1' : configuredUrl.pathname.replace(/\/$/, '')
+// Compose serves the browser shell and API through the frontend proxy. An
+// absolute backend value remains useful for tooling, while browser requests
+// stay same-origin so Django cookies and CSRF protection work correctly.
+const base = new URL(apiPath, configuredUrl.origin)
+const browserBase = base.origin === window.location.origin ? base : new URL('/api/v1', window.location.origin)
 
 export const api = axios.create({
-  baseURL: base.pathname,
+  baseURL: browserBase.pathname,
   timeout: Number.isSafeInteger(timeout) && timeout > 0 ? timeout : 45000,
   withCredentials: true,
   xsrfCookieName: 'csrftoken',
