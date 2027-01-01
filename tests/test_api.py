@@ -45,7 +45,10 @@ class ApiTests(PipelineCase):
         self.assertEqual(UUID(response["X-Request-ID"]).version, 4)
         self.assertEqual(payload["request_id"], response["X-Request-ID"])
         self.assertIs(payload["success"], code is None)
-        self.assertEqual(set(payload), {"success", "request_id", "error" if code else "data"})
+        expected = {"success", "request_id", "error" if code else "data"}
+        if "pipeline_stages" in payload:
+            expected.add("pipeline_stages")
+        self.assertEqual(set(payload), expected)
         if code:
             self.assertEqual(response["X-Error-Code"], code)
             self.assertEqual(set(payload["error"]), {"code", "message"})
@@ -56,7 +59,9 @@ class ApiTests(PipelineCase):
         else:
             data = payload["data"]
             self.assertEqual(set(data), {"response", "entities_detected", "entity_types",
-                                        "processing_time_ms"})
+                                        "processing_time_ms", "redacted_message", "ai_response",
+                                        "detection_spans", "offset_convention", "entities_masked",
+                                        "processing_outcome", "provider_submission_attempted"})
             self.assertGreaterEqual(data["processing_time_ms"], 0)
             return data
 
@@ -67,6 +72,51 @@ class ApiTests(PipelineCase):
         self.assertTrue(result["response"] == "Hello Ravi Kumar.")
         self.assertEqual(result["entities_detected"], 2)
         self.assertEqual(result["entity_types"], ["EMAIL_ADDRESS", "PERSON"])
+
+    def test_comparison_uses_one_execution_and_unicode_spans(self):
+        text = "😀 Contact demo@example.com and test@example.com."
+        generated = "  Reply to [EMAIL_1] and [EMAIL_2].\n"
+        self.create.side_effect = [answer(generated)]
+        data = self.envelope(self.send(text))
+        self.assertEqual(data["redacted_message"], "😀 Contact [EMAIL_1] and [EMAIL_2].")
+        self.check_request(data["redacted_message"])
+        self.assertEqual(self.create.call_count, 1)
+        self.assertEqual(data["ai_response"], generated)
+        self.assertEqual(data["response"], "  Reply to demo@example.com and test@example.com.\n")
+        self.assertEqual(data["offset_convention"], "unicode_code_points_half_open")
+        self.assertEqual([text[s["start"]:s["end"]] for s in data["detection_spans"]],
+                         ["demo@example.com", "test@example.com"])
+        self.assertEqual(data["entities_detected"], 2)
+        self.assertEqual(data["entities_masked"], 2)
+        self.assertTrue(data["provider_submission_attempted"])
+        self.assertEqual(data["processing_outcome"], "completed")
+        self.assertNotIn("placeholder_mapping", data)
+        for call in self.create.call_args_list:
+            self.assertNotIn("demo@example.com", str(call))
+            self.assertNotIn("test@example.com", str(call))
+
+    def test_comparison_no_entities(self):
+        data = self.envelope(self.send("Explain rain."))
+        self.assertEqual(data["detection_spans"], [])
+        self.assertEqual(data["entities_masked"], 0)
+        self.assertEqual(data["redacted_message"], "Explain rain.")
+
+    def test_duplicate_spans_count_one_mask(self):
+        from pii_detector.services.detection_service import detect_pii
+        detections = detect_pii(PRIVATE)
+        with patch(SERVICE + "detect_pii", side_effect=[detections + detections, []]):
+            data = self.envelope(self.send(PRIVATE))
+        self.assertEqual(data["entities_detected"], 2)
+        self.assertEqual(data["entities_masked"], 1)
+
+    def test_overlap_blocks_without_intermediate_results(self):
+        detections = [
+            {"start": 0, "end": 16, "entity_type": "EMAIL_ADDRESS", "value": PRIVATE, "score": 1.0},
+            {"start": 0, "end": 4, "entity_type": "PERSON", "value": "demo", "score": 1.0},
+        ]
+        with patch(SERVICE + "detect_pii", return_value=detections):
+            self.envelope(self.send(PRIVATE), 500, "REDACTION_FAILED")
+        self.sdk.assert_not_called()
 
     def test_ordinary_text_preserves_whitespace(self):
         text = "  Explain rain.\n  "

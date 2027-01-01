@@ -374,25 +374,6 @@
     font-size: 0.84rem;
   }
 }
-.workspace .avatar {
-  display: grid;
-  place-items: center;
-  margin: 0 auto var(--lg);
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  color: white;
-  background: linear-gradient(135deg, #464acc, var(--primary));
-  font-size: 1.6rem;
-  font-weight: 720;
-  box-shadow: var(--shadow);
-}
-.workspace h1 {
-  overflow-wrap: anywhere;
-}
-.workspace p {
-  margin-bottom: 0;
-}
 .logout-error {
   position: absolute;
   z-index: 2;

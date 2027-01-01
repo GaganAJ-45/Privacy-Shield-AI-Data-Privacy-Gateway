@@ -6,6 +6,7 @@ from rest_framework.exceptions import APIException, NotAuthenticated, Permission
 
 from ai_gateway.errors import describe_error
 from privacy_shield.events import Code
+from privacy_shield.processing_trace import public_stages
 
 
 HTTP_ERRORS = {
@@ -48,7 +49,7 @@ def registration_error(request, exc):
     return response
 
 
-def api_error(request, status, *, code=None, stage="validation", message=None):
+def api_error(request, status, *, code=None, stage="validation", message=None, pipeline_stages=None):
     if code is None:
         if status in (401, 403):
             code = Code.ACCESS_DENIED
@@ -56,13 +57,17 @@ def api_error(request, status, *, code=None, stage="validation", message=None):
             code, stage = Code.INTERNAL_SERVER_ERROR, "internal"
         else:
             code = Code.INVALID_INPUT
-    response = JsonResponse({
+    payload = {
         "success": False,
         "request_id": str(request.request_id),
         "error": {"code": code.value, "message": message or HTTP_ERRORS.get(
             status, "Processing could not be completed."
         )},
-    }, status=status)
+    }
+    observed = public_stages(pipeline_stages)
+    if observed is not None:
+        payload["pipeline_stages"] = observed
+    response = JsonResponse(payload, status=status)
     response._shield_code = code
     response._shield_stage = stage
     return response
@@ -102,4 +107,6 @@ def handle_exception(exc, context):
     code, stage, status, message = describe_error(exc)
     if code == Code.AI_PROVIDER_FAILED:
         message = "AI processing is unavailable. Please try again later."
-    return api_error(request, status, code=code, stage=stage, message=message)
+    return api_error(request, status, code=code, stage=stage, message=message,
+                     pipeline_stages=getattr(exc, "pipeline_stages", None)
+                     if request.resolver_match.view_name == "api:process" else None)

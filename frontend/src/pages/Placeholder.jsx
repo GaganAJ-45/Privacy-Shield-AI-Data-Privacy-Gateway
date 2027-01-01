@@ -6,9 +6,9 @@ export default function Placeholder({ title, missing }) {
     <GlassCard className="placeholder text-center" aria-labelledby="title">
       <h1 id="title">{title}</h1>
       <p>{missing ? 'This address doesn’t match a page.' : 'This page is still in development.'}</p>
-      <Button to="/" variant="secondary">
+      <Button to={missing ? '/' : '/chat'} variant="secondary">
         <ArrowLeft size={18} aria-hidden="true" />
-        Back to welcome
+        {missing ? 'Back to welcome' : 'Back to AI Chat'}
       </Button>
     </GlassCard>
   )

@@ -4,7 +4,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner'
 import GlassCard from '../components/common/GlassCard'
 import useAuth from '../hooks/useAuth'
 
-export default function SessionGate() {
+export default function SessionGate({ children }) {
   const { isLoading, error, refreshUser } = useAuth()
   if (isLoading)
     return (
@@ -21,5 +21,5 @@ export default function SessionGate() {
         <Button onClick={() => refreshUser()}>Try again</Button>
       </GlassCard>
     )
-  return <Outlet />
+  return children ?? <Outlet />
 }

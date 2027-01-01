@@ -113,6 +113,11 @@ export default function AuthProvider({ children }) {
       value={{
         ...session,
         isAuthenticated: !!session.user,
+        expireSession: () => {
+          checking.current = null
+          setSession({ ...anonymous, expired: true })
+          navigate('/login', { replace: true })
+        },
         login,
         logout,
         register: registerUser,

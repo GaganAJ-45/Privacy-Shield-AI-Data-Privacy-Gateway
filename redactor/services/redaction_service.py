@@ -14,6 +14,7 @@ from typing import Any, Mapping, Sequence
 
 from entity_matcher.services.entity_matching_service import match_person_entities, normalize_name
 from privacy_shield.exceptions import EntityMatchingError
+from privacy_shield.processing_trace import processing_stage
 
 ENTITY_PLACEHOLDERS = {
     "PERSON": "PERSON",
@@ -75,7 +76,8 @@ def redact_message(
     spans = _validate_and_prepare_spans(original_message, raw_items)
     if entity_matches is None:
         try:
-            entity_matches = match_person_entities(raw_items)
+            with processing_stage("entity_matching"):
+                entity_matches = match_person_entities(raw_items)
         except Exception:
             raise EntityMatchingError() from None
     elif isinstance(entity_matches, (str, bytes)) or not isinstance(entity_matches, Sequence):

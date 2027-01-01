@@ -6,8 +6,8 @@ function checked(response, status = 200) {
   return response.data
 }
 
-export async function initializeCsrf() {
-  const { csrf_token } = checked(await api.get('auth/csrf/'))
+export async function initializeCsrf(options = {}) {
+  const { csrf_token } = checked(await api.get('auth/csrf/', options))
   if (typeof csrf_token !== 'string' || !csrf_token) throw new ApiError(403, 'CSRF_FAILED')
   return csrf_token
 }

@@ -1,0 +1,174 @@
+.privacy-stage {
+  min-width: 0;
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.privacy-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.privacy-toolbar [role='tablist'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.privacy-toolbar button {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
+}
+.privacy-toolbar button[aria-selected='true'],
+.privacy-toolbar button[aria-pressed='true'] {
+  background: #176f78;
+  color: white;
+}
+.privacy-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.privacy-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  line-height: 1.8;
+}
+.privacy-stage mark {
+  background: #cceee8;
+  color: #123d46;
+  border-radius: 3px;
+  padding: 0;
+}
+.privacy-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.2rem;
+}
+.privacy-comparison section {
+  min-width: 0;
+}
+.privacy-report {
+  margin: 1rem 0;
+  font-size: 0.85rem;
+}
+.privacy-report summary {
+  cursor: pointer;
+}
+.privacy-report dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.privacy-report dt {
+  font-weight: 600;
+}
+.privacy-report dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.entity-labels {
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+.processing-pipeline {
+  margin-bottom: 1.1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.processing-pipeline h3 {
+  font-weight: 650;
+  font-size: 0.95rem;
+}
+.pipeline-request,
+.pipeline-note {
+  font-size: 0.75rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  margin: 0.5rem 0;
+}
+.pipeline-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.8rem 0;
+  padding: 0;
+  list-style: none;
+}
+.pipeline-stage {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.pipeline-stage summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: 0.65rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+.pipeline-stage summary svg {
+  flex: none;
+  margin-top: 2px;
+}
+.pipeline-stage strong {
+  display: block;
+  font-weight: 600;
+}
+.pipeline-state {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+}
+.pipeline-stage[data-outcome='completed'] svg {
+  color: var(--success);
+}
+.pipeline-stage[data-outcome='failed'] svg {
+  color: var(--error);
+}
+.pipeline-stage details p {
+  font-size: 0.75rem;
+  padding: 0 0.65rem 0.65rem;
+}
+@media (min-width: 1500px) {
+  .pipeline-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .pipeline-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pipeline-stage summary {
+    padding: 0.45rem 0.6rem;
+    align-items: center;
+  }
+  .pipeline-stage summary > span {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .pipeline-state {
+    flex: none;
+    margin-top: 0;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 700px) {
+  .privacy-comparison {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .privacy-stage {
+    padding: 0.7rem;
+  }
+}

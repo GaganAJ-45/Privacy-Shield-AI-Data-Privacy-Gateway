@@ -23,17 +23,41 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 LOGGING = logging_config(BASE_DIR / "logs")
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+CONFIG = dotenv_values(BASE_DIR / ".env", interpolate=False)
+def env(name, default=""):
+    return os.environ.get(name, CONFIG.get(name, default)) or default
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-(^_q!qi1n-bk*n%f=86g$&n656dq%w6f$*nb6lkcoa(jn9_fb('
+def boolean(name, default=False):
+    value = env(name, str(default)).lower()
+    if value not in {"true", "false"}:
+        raise ImproperlyConfigured(f"{name} must be true or false.")
+    return value == "true"
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
-
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
-
+PRODUCTION = boolean("PRODUCTION")
+SECRET_KEY = env("SECRET_KEY")
+if not SECRET_KEY:
+    if PRODUCTION:
+        raise ImproperlyConfigured("SECRET_KEY is required in production.")
+    # Stable local-only key, generated once without changing the user's .env.
+    from django.core.management.utils import get_random_secret_key
+    key_file = BASE_DIR / ".local-secret-key"
+    if not key_file.exists():
+        try:
+            with key_file.open("x") as handle:
+                handle.write(get_random_secret_key())
+        except FileExistsError:
+            pass
+    SECRET_KEY = key_file.read_text().strip()
+DEBUG = boolean("DEBUG")
+if PRODUCTION and DEBUG:
+    raise ImproperlyConfigured("Disable DEBUG in production.")
+ALLOWED_HOSTS = [v.strip() for v in env("ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]").split(",") if v.strip()]
+CSRF_TRUSTED_ORIGINS = [v.strip() for v in env("CSRF_TRUSTED_ORIGINS").split(",") if v.strip()]
+LOCAL_ONLY = boolean("LOCAL_ONLY", not PRODUCTION)
+SECURE_SSL_REDIRECT = boolean("SECURE_SSL_REDIRECT", PRODUCTION)
+SECURE_REDIRECT_EXEMPT = [r"^health/$", r"^api/v1/health/$"]
+if boolean("TRUST_PROXY", PRODUCTION):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # Application definition
 
@@ -48,6 +72,7 @@ INSTALLED_APPS = [
     'drf_spectacular',
     'drf_spectacular_sidecar',
     'accounts.apps.AccountsConfig',
+    'conversations.apps.ConversationsConfig',
     'message_processor.apps.MessageProcessorConfig',
     'pii_detector.apps.PiiDetectorConfig',
     'entity_matcher.apps.EntityMatcherConfig',
@@ -61,6 +86,7 @@ MIDDLEWARE = [
     'privacy_shield.middleware.RequestTrackingMiddleware',
     'ai_gateway.api.middleware.ApiBoundaryMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -126,7 +152,8 @@ def _mysql_settings():
     config = dotenv_values(BASE_DIR / ".env", interpolate=False)
 
     def value(key, default=""):
-        return os.environ.get(key, config.get(key, default)) or ""
+        aliases = {"DB_HOST":"MYSQLHOST", "DB_PORT":"MYSQLPORT", "DB_NAME":"MYSQLDATABASE", "DB_USER":"MYSQLUSER", "DB_PASSWORD":"MYSQLPASSWORD"}
+        return os.environ.get(key, os.environ.get(aliases.get(key, ""), config.get(key, default))) or ""
 
     user = value("DB_USER").strip()
     password = value("DB_PASSWORD")
@@ -156,7 +183,7 @@ DATABASES = {"default": _mysql_settings()}
 def _session_options():
     config = dotenv_values(BASE_DIR / ".env", interpolate=False)
     age = os.getenv("SESSION_COOKIE_AGE", config.get("SESSION_COOKIE_AGE", "3600"))
-    secure = os.getenv("SECURE_COOKIES", config.get("SECURE_COOKIES", "false"))
+    secure = os.getenv("SECURE_COOKIES", config.get("SECURE_COOKIES", "true" if PRODUCTION else "false"))
     if not age or len(age) > 9 or not age.isdecimal() or int(age) < 1:
         raise ImproperlyConfigured("SESSION_COOKIE_AGE must be positive seconds.")
     if not secure or secure.lower() not in {"true", "false"}:
@@ -206,8 +233,15 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / "staticfiles"
+WHITENOISE_ROOT = BASE_DIR / "frontend" / "dist"
+WHITENOISE_INDEX_FILE = False
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+
 
 
 # Email

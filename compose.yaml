@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    env_file: .env
+    environment:
+      PRODUCTION: "false"
+      LOCAL_ONLY: "false"
+      TRUST_PROXY: "false"
+      SECURE_SSL_REDIRECT: "false"
+      SECURE_COOKIES: "false"
+      PORT: "8000"
+      DB_HOST: host.docker.internal
+    ports:
+      - "127.0.0.1:8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

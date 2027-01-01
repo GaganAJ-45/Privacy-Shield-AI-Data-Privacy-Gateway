@@ -16,6 +16,8 @@ class RequestTrackingMiddleware:
         start = perf_counter_ns()
         try:
             response = self.get_response(request)
+            if request.path == "/api/v1/process/":
+                response["Cache-Control"] = "no-store"
             response["X-Request-ID"] = str(request.request_id)
             status = response.status_code
             code = getattr(response, "_shield_code", None)

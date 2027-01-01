@@ -11,8 +11,10 @@ from google.genai._interactions_errors import APITimeoutError
 DEFAULT_MODEL = "gemini-3.8-flash"
 DEFAULT_FALLBACK = "gemini-3.5-flash-lite"
 PLACEHOLDER_INSTRUCTIONS = (
-    "Answer concisely. Keep privacy placeholders such as [PERSON_1] unchanged "
-    "when relevant. Never invent placeholders or infer the hidden values."
+    "Answer concisely. Copy relevant privacy placeholders exactly as they appear "
+    "in the message, including brackets, even when asked for an exact address. "
+    "Write email placeholders as plain text. Do not put them in links or mailto URLs. "
+    "Never invent placeholders, including for greetings or signatures, or infer hidden values."
 )
 _TOKEN = re.compile(r"\[[A-Za-z_]+_\d+\]")
 

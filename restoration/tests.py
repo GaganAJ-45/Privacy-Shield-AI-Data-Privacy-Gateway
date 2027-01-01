@@ -44,6 +44,15 @@ class RestorationTests(SimpleTestCase):
             with self.assertRaises(TypeError):
                 restore_response(text, mapping)
 
+    def test_email_link_restores_only_identical_known_tokens(self):
+        mapping = {"[EMAIL_1]": "demo@example.org"}
+        self.assertEqual(restore_response("Write to [[EMAIL_1]](mailto:[EMAIL_1]).", mapping),
+                         "Write to demo@example.org.")
+        for link in ("[[EMAIL_2]](mailto:[EMAIL_2])", "[[EMAIL_1]](mailto:[EMAIL_2])",
+                     "[[EMAIL_1]](https://example.org)", "[[EMAIL_1]]"):
+            with self.subTest(link=link), self.assertRaises(RestorationError):
+                restore_response(link, mapping)
+
     def test_invalid_mapping_rejected_even_if_unused(self):
         for key, value in ((1, "x"), ("[OTHER_1]", "x"), ("[PHONE_0]", "x"),
                            ("[EMAIL_1]", None), ("[EMAIL_1]", "  "), ("[PAN_1]", 123)):

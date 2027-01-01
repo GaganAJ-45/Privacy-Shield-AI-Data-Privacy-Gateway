@@ -4,3 +4,16 @@ __pycache__/
 *.pyc
 db.sqlite3
 /logs/
+.env.*
+!.env.example
+.local-secret-key
+.venv/
+**/node_modules/
+frontend/dist/
+staticfiles/
+*.log
+*.sqlite3
+*.sql
+*.sql.gz
+*.bak
+backups/

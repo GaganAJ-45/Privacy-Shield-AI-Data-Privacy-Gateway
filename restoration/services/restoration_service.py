@@ -7,6 +7,9 @@ from redactor.services.redaction_service import ENTITY_PLACEHOLDERS
 
 _FAMILIES = "|".join(sorted(set(ENTITY_PLACEHOLDERS.values())))
 _TOKEN = re.compile(rf"\[(?:{_FAMILIES})_[1-9][0-9]*\]")
+# A Markdown email link can wrap a valid token in a second pair of brackets.
+# Accept only a matching label and destination, and restore it as plain text.
+_EMAIL_LINK = re.compile(r"\[(?P<email>\[EMAIL_[1-9][0-9]*\])\]\(mailto:(?P=email)\)")
 # Reserve placeholder-shaped expressions, including broken delimiters, while
 # allowing ordinary bracketed prose such as [Your Name] and citations [1].
 _CANDIDATE = re.compile(
@@ -40,4 +43,5 @@ def restore_response(ai_response: str, placeholder_mapping: Mapping[str, str]) -
             raise RestorationError("Unknown or malformed privacy placeholder.")
         return values[token]
 
-    return _CANDIDATE.sub(replace, ai_response)
+    # Normalize syntax before substitution; original values are never rescanned.
+    return _CANDIDATE.sub(replace, _EMAIL_LINK.sub(r"\g<email>", ai_response))

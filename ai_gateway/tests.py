@@ -321,9 +321,9 @@ class MessageProcessingViewTests(FormUserMixin, TestCase):
         self.assertNotIn("synthetic private error", response.content.decode())
         self.assertNotIn("private input", response.content.decode())
 
-    def test_csrf_is_required_for_dashboard_submission(self):
+    def test_csrf_is_required_for_legacy_submission(self):
         csrf_client = Client(enforce_csrf_checks=True)
-        page = csrf_client.get(reverse("dashboard"))
+        page = csrf_client.get("/api/v1/auth/csrf/")
         self.assertEqual(page.status_code, 200)
         url = reverse("process-message")
         blocked = csrf_client.post(url, {"message": "valid message"})

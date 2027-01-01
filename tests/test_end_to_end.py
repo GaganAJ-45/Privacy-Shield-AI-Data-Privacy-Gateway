@@ -77,7 +77,7 @@ class EndToEnd(PipelineCase):
 
     def test_csrf_enforced(self):
         client = Client(enforce_csrf_checks=True)
-        client.get("/")
+        client.get("/api/v1/auth/csrf/")
         data = {"message": "Please help."}
         for headers in ({}, {"HTTP_X_CSRFTOKEN": "!" * 32}):
             self.assertEqual(client.post("/process/", data, **headers).status_code, 403)

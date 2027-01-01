@@ -28,6 +28,9 @@ CHANNELS = ("application", "security", "error")
 class LoggingTests(PipelineCase):
     def setUp(self):
         super().setUp()
+        # These database-free tests exercise logging, not analytics persistence.
+        # Real writes and write-failure log privacy are covered by reports tests.
+        self.enterContext(patch("reports.services.analytics.record_once"))
         self.directory = Path(self.enterContext(TemporaryDirectory())) / "logs"
         logging_config(self.directory)
         self.handlers = {}
