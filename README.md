@@ -79,10 +79,10 @@ Dockerfile. Add/link its MySQL service and set the variables above. Configure:
 
 - Pre-deploy command: python manage.py migrate --noinput
 - Health path: /health/
-- Start command: leave unset to use Docker CMD, which runs start.sh
+- Start command: leave unset to use the backend entrypoint and Docker CMD
 - Generate the HTTPS application domain and use it in the host/origin variables.
 
-start.sh collects static files, then execs Gunicorn. Migrations run in Railway's
+The backend entrypoint runs migrations and collects static files, then execs Gunicorn. Migrations run in Railway's
 pre-deploy container with database connectivity. They are deliberately separate
 from image building and web-worker startup.
 
@@ -116,12 +116,15 @@ Linux/macOS uses `cp .env.docker.example .env.docker`. Open
 http://localhost:5173. Run migrations from another terminal:
 
 ~~~powershell
-docker compose --env-file .env.docker exec backend python manage.py migrate
 docker compose --env-file .env.docker logs
 docker compose --env-file .env.docker down
 ~~~
 
-`DB_HOST=db` works because `db` is the Compose service name. The browser uses
+Migrations and static collection run automatically before Gunicorn starts. If
+either command fails, the backend exits and does not serve requests. MySQL is
+published on host port `3307` by default through `MYSQL_HOST_PORT`, while the
+container remains on internal port `3306`. `DB_HOST=db`
+works because `db` is the Compose service name. The browser uses
 `VITE_API_BASE_URL=http://localhost:8000` for backend access. `docker compose down`
 keeps the named `mysql_data` volume. Do not add `-v` unless you intentionally
 want to delete Docker MySQL data. Real `.env` and `.env.docker` files must never
@@ -150,6 +153,8 @@ previously tracked secret file from the index before committing. Never commit
 actual credentials. Docker excludes local secrets and database backups.
 
 ## Operational notes
+
+Manual testing examples are documented in [TEST_EXAMPLES.md](TEST_EXAMPLES.md).
 
 The React production build was requested as part of this setup. No separate
 verification suite, container build, push or deployment was performed.

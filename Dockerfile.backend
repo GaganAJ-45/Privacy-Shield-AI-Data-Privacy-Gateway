@@ -5,7 +5,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends build-essential
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
+COPY entrypoint.sh /usr/local/bin/privacy-shield-entrypoint
 RUN useradd --create-home app && mkdir -p logs staticfiles && chown -R app:app /app
+RUN chmod 755 /usr/local/bin/privacy-shield-entrypoint
 USER app
 EXPOSE 8000
-CMD ["sh", "start.sh"]
+ENTRYPOINT ["/usr/local/bin/privacy-shield-entrypoint"]
+CMD ["gunicorn", "privacy_shield.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "2", "--timeout", "120", "--access-logfile", "/dev/null"]
