@@ -95,28 +95,32 @@ schema changes. Connecting to a new Railway database creates the schema there;
 it does not transfer existing local users or chats. Data transfer requires a
 separate intentional backup/import. Do not reset migrations or delete volumes.
 
-## Local Docker Compose
+## Three-service Docker Compose
 
-compose.yaml is provided. It runs the application against the existing Windows
-MySQL server through host.docker.internal. It uses your root .env at runtime.
-MySQL must accept the container connection with the configured DB_USER credentials.
-No MySQL container or database volume is created or deleted.
+Compose runs separate `frontend`, `backend` and `db` services. The frontend builds
+React with Node and serves it through Nginx on port 5173. Nginx proxies `/api`,
+`/admin` and `/health` to Django. The backend installs Python dependencies and
+the spaCy model, then runs Gunicorn on port 8000. MySQL uses `mysql:8.4` and is
+reachable by the backend at hostname `db`.
 
 ~~~powershell
 docker compose build
-docker compose run --rm web python manage.py migrate --noinput
-docker compose up -d
+docker compose up
 ~~~
 
-Open http://127.0.0.1:8000. To stop the application:
+Open http://127.0.0.1:5173. Run migrations from another terminal:
 
 ~~~powershell
+docker compose exec backend python manage.py migrate
+docker compose logs
 docker compose down
 ~~~
 
-Compose binds only to local port 8000 and disables HTTPS redirects for this local
-HTTP workflow. Keep it separate from Railway's HTTPS settings. It is intended for
-Docker Desktop on Windows. Railway deploys the Dockerfile rather than Compose.
+`docker compose down` keeps the named `mysql_data` volume. Do not add `-v` unless
+you intentionally want to delete Docker MySQL data. Database credentials are in
+the root `.env`, and the stack does not use `host.docker.internal` for database
+access. Windows development outside Docker continues to use the existing venv,
+Vite server and local MySQL configuration.
 
 ## Push to GitHub
 

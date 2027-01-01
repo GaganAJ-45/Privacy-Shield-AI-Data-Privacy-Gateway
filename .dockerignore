@@ -6,6 +6,7 @@ venv
 .venv
 **/node_modules
 frontend/dist
+frontend/.env*
 staticfiles
 **/__pycache__
 *.pyc
@@ -18,3 +19,10 @@ logs
 backups
 .codex
 .agents
+tests
+**/tests.py
+**/tests/
+frontend/README.md
+frontend/src/dev
+*.md
+!README.md

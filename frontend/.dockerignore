@@ -1,0 +1,8 @@
+node_modules
+dist
+.env*
+!.env.example
+tests
+src/dev
+README.md
+*.log
